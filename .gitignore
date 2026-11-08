@@ -34,3 +34,6 @@ frontend/build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Large generated identity embeddings
+models/face_analysis/identity_analysis/stylegan_face_embeddings.csv
