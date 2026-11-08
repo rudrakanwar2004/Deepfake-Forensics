@@ -13,7 +13,7 @@ OLLAMA_BASE_URL = os.getenv(
 
 OLLAMA_MODEL = os.getenv(
     "OLLAMA_MODEL",
-    "llama3.2:1b"
+    "qwen2.5vl:3b"
 ).strip()
 
 DATABASE_PATH = os.getenv(
