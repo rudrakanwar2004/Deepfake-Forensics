@@ -1,0 +1,82 @@
+{
+    "dataset": "CelebAMask-HQ",
+    "model": "U-Net EfficientNet-B0",
+    "training_images": 1000,
+    "validation_images": 4500,
+    "overall_validation_dice": 0.6790617507310612,
+    "evaluated_image_class_pairs": 55902,
+    "per_class_metrics": {
+        "cloth": {
+            "dice": 0.013681764237401632,
+            "annotated_samples": 2640
+        },
+        "ear_r": {
+            "dice": 9.200017229824876e-09,
+            "annotated_samples": 1182
+        },
+        "eye_g": {
+            "dice": 0.23124279484038932,
+            "annotated_samples": 197
+        },
+        "hair": {
+            "dice": 0.7085494751850576,
+            "annotated_samples": 4411
+        },
+        "hat": {
+            "dice": 0.42359040389773706,
+            "annotated_samples": 189
+        },
+        "l_brow": {
+            "dice": 0.8060377287261452,
+            "annotated_samples": 4354
+        },
+        "l_ear": {
+            "dice": 0.6855710876661082,
+            "annotated_samples": 2353
+        },
+        "l_eye": {
+            "dice": 0.7530549858948582,
+            "annotated_samples": 4407
+        },
+        "l_lip": {
+            "dice": 0.8588889427956343,
+            "annotated_samples": 4489
+        },
+        "mouth": {
+            "dice": 0.4073880622778735,
+            "annotated_samples": 2662
+        },
+        "neck": {
+            "dice": 0.6398883164070035,
+            "annotated_samples": 4361
+        },
+        "neck_l": {
+            "dice": 6.821501014654446e-09,
+            "annotated_samples": 268
+        },
+        "nose": {
+            "dice": 0.9163962318369435,
+            "annotated_samples": 4500
+        },
+        "r_brow": {
+            "dice": 0.5781715261625354,
+            "annotated_samples": 4337
+        },
+        "r_ear": {
+            "dice": 0.5476130647552226,
+            "annotated_samples": 2168
+        },
+        "r_eye": {
+            "dice": 0.788987433214652,
+            "annotated_samples": 4398
+        },
+        "skin": {
+            "dice": 0.859950628678004,
+            "annotated_samples": 4500
+        },
+        "u_lip": {
+            "dice": 0.7453320404214278,
+            "annotated_samples": 4486
+        }
+    }
+}

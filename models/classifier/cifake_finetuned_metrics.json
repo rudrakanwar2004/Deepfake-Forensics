@@ -1,0 +1,44 @@
+{
+    "dataset": "CIFAKE",
+    "architecture": "EfficientNet-B0",
+    "training_method": "Fine-tuning",
+    "validation_accuracy": 94.19,
+    "test_accuracy": 94.04,
+    "classification_report": {
+        "FAKE": {
+            "precision": 0.9228110599078341,
+            "recall": 0.9612,
+            "f1-score": 0.9416144200626959,
+            "support": 10000.0
+        },
+        "REAL": {
+            "precision": 0.9595158597662772,
+            "recall": 0.9196,
+            "f1-score": 0.9391339869281046,
+            "support": 10000.0
+        },
+        "accuracy": 0.9404,
+        "macro avg": {
+            "precision": 0.9411634598370556,
+            "recall": 0.9404,
+            "f1-score": 0.9403742034954002,
+            "support": 20000.0
+        },
+        "weighted avg": {
+            "precision": 0.9411634598370556,
+            "recall": 0.9404,
+            "f1-score": 0.9403742034954002,
+            "support": 20000.0
+        }
+    },
+    "confusion_matrix": [
+        [
+            9612,
+            388
+        ],
+        [
+            804,
+            9196
+        ]
+    ]
+}

@@ -1,0 +1,12 @@
+{
+    "dataset": "CoCoGlide",
+    "model": "U-Net with EfficientNet-B0 encoder",
+    "best_epoch": 7,
+    "test_samples": 77,
+    "test_loss": 0.9931331694126129,
+    "test_dice": 0.6350659929215908,
+    "test_iou": 0.5275890816003084,
+    "test_dice_percentage": 63.50659929215908,
+    "test_iou_percentage": 52.758908160030835,
+    "metric_averaging": "batch_average"
+}

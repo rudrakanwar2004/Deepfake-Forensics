@@ -1,0 +1,78 @@
+real,fake,mask,prompt
+real/orange_104669.png,fake/glide_inpainting_val2017_104669_up.png,mask/orange_104669_mask.png,orange
+real/train_129135.png,fake/glide_inpainting_val2017_129135_up.png,mask/train_129135_mask.png,train
+real/bicycle_36844.png,fake/glide_inpainting_val2017_36844_up.png,mask/bicycle_36844_mask.png,bicycle
+real/wine glass_146489.png,fake/glide_inpainting_val2017_146489_up.png,mask/wine glass_146489_mask.png,wine glass
+real/chair_428280.png,fake/glide_inpainting_val2017_428280_up.png,mask/chair_428280_mask.png,chair
+real/orange_369370.png,fake/glide_inpainting_val2017_369370_up.png,mask/orange_369370_mask.png,orange
+real/zebra_20059.png,fake/glide_inpainting_val2017_20059_up.png,mask/zebra_20059_mask.png,zebra
+real/bus_423519.png,fake/glide_inpainting_val2017_423519_up.png,mask/bus_423519_mask.png,bus
+real/bear_132622.png,fake/glide_inpainting_val2017_132622_up.png,mask/bear_132622_mask.png,bear
+real/giraffe_217614.png,fake/glide_inpainting_val2017_217614_up.png,mask/giraffe_217614_mask.png,giraffe
+real/orange_567898.png,fake/glide_inpainting_val2017_567898_up.png,mask/orange_567898_mask.png,orange
+real/baseball glove_27932.png,fake/glide_inpainting_val2017_27932_up.png,mask/baseball glove_27932_mask.png,baseball glove
+real/sheep_552612.png,fake/glide_inpainting_val2017_552612_up.png,mask/sheep_552612_mask.png,sheep
+real/umbrella_222991.png,fake/glide_inpainting_val2017_222991_up.png,mask/umbrella_222991_mask.png,umbrella
+real/traffic light_571943.png,fake/glide_inpainting_val2017_571943_up.png,mask/traffic light_571943_mask.png,traffic light
+real/tie_189436.png,fake/glide_inpainting_val2017_189436_up.png,mask/tie_189436_mask.png,tie
+real/elephant_330790.png,fake/glide_inpainting_val2017_330790_up.png,mask/elephant_330790_mask.png,elephant
+real/umbrella_540280.png,fake/glide_inpainting_val2017_540280_up.png,mask/umbrella_540280_mask.png,umbrella
+real/boat_133645.png,fake/glide_inpainting_val2017_133645_up.png,mask/boat_133645_mask.png,boat
+real/fork_485972.png,fake/glide_inpainting_val2017_485972_up.png,mask/fork_485972_mask.png,fork
+real/stop sign_222094.png,fake/glide_inpainting_val2017_222094_up.png,mask/stop sign_222094_mask.png,stop sign
+real/pizza_451693.png,fake/glide_inpainting_val2017_451693_up.png,mask/pizza_451693_mask.png,pizza
+real/potted plant_372260.png,fake/glide_inpainting_val2017_372260_up.png,mask/potted plant_372260_mask.png,potted plant
+real/umbrella_231088.png,fake/glide_inpainting_val2017_231088_up.png,mask/umbrella_231088_mask.png,umbrella
+real/fire hydrant_384616.png,fake/glide_inpainting_val2017_384616_up.png,mask/fire hydrant_384616_mask.png,fire hydrant
+real/sandwich_322574.png,fake/glide_inpainting_val2017_322574_up.png,mask/sandwich_322574_mask.png,sandwich
+real/hot dog_452084.png,fake/glide_inpainting_val2017_452084_up.png,mask/hot dog_452084_mask.png,hot dog
+real/train_232538.png,fake/glide_inpainting_val2017_232538_up.png,mask/train_232538_mask.png,train
+real/laptop_343076.png,fake/glide_inpainting_val2017_343076_up.png,mask/laptop_343076_mask.png,laptop
+real/bicycle_224051.png,fake/glide_inpainting_val2017_224051_up.png,mask/bicycle_224051_mask.png,bicycle
+real/tie_505573.png,fake/glide_inpainting_val2017_505573_up.png,mask/tie_505573_mask.png,tie
+real/boat_311518.png,fake/glide_inpainting_val2017_311518_up.png,mask/boat_311518_mask.png,boat
+real/dining table_114871.png,fake/glide_inpainting_val2017_114871_up.png,mask/dining table_114871_mask.png,dining table
+real/donut_377814.png,fake/glide_inpainting_val2017_377814_up.png,mask/donut_377814_mask.png,donut
+real/horse_380203.png,fake/glide_inpainting_val2017_380203_up.png,mask/horse_380203_mask.png,horse
+real/toothbrush_160666.png,fake/glide_inpainting_val2017_160666_up.png,mask/toothbrush_160666_mask.png,toothbrush
+real/refrigerator_73326.png,fake/glide_inpainting_val2017_73326_up.png,mask/refrigerator_73326_mask.png,refrigerator
+real/hot dog_251119.png,fake/glide_inpainting_val2017_251119_up.png,mask/hot dog_251119_mask.png,hot dog
+real/knife_189451.png,fake/glide_inpainting_val2017_189451_up.png,mask/knife_189451_mask.png,knife
+real/parking meter_333956.png,fake/glide_inpainting_val2017_333956_up.png,mask/parking meter_333956_mask.png,parking meter
+real/zebra_291861.png,fake/glide_inpainting_val2017_291861_up.png,mask/zebra_291861_mask.png,zebra
+real/suitcase_432468.png,fake/glide_inpainting_val2017_432468_up.png,mask/suitcase_432468_mask.png,suitcase
+real/pizza_43581.png,fake/glide_inpainting_val2017_43581_up.png,mask/pizza_43581_mask.png,pizza
+real/sandwich_170595.png,fake/glide_inpainting_val2017_170595_up.png,mask/sandwich_170595_mask.png,sandwich
+real/truck_498286.png,fake/glide_inpainting_val2017_498286_up.png,mask/truck_498286_mask.png,truck
+real/baseball bat_57232.png,fake/glide_inpainting_val2017_57232_up.png,mask/baseball bat_57232_mask.png,baseball bat
+real/baseball bat_292330.png,fake/glide_inpainting_val2017_292330_up.png,mask/baseball bat_292330_mask.png,baseball bat
+real/broccoli_231822.png,fake/glide_inpainting_val2017_231822_up.png,mask/broccoli_231822_mask.png,broccoli
+real/horse_88265.png,fake/glide_inpainting_val2017_88265_up.png,mask/horse_88265_mask.png,horse
+real/hot dog_29675.png,fake/glide_inpainting_val2017_29675_up.png,mask/hot dog_29675_mask.png,hot dog
+real/broccoli_132116.png,fake/glide_inpainting_val2017_132116_up.png,mask/broccoli_132116_mask.png,broccoli
+real/chair_540928.png,fake/glide_inpainting_val2017_540928_up.png,mask/chair_540928_mask.png,chair
+real/banana_346707.png,fake/glide_inpainting_val2017_346707_up.png,mask/banana_346707_mask.png,banana
+real/dog_361571.png,fake/glide_inpainting_val2017_361571_up.png,mask/dog_361571_mask.png,dog
+real/giraffe_284296.png,fake/glide_inpainting_val2017_284296_up.png,mask/giraffe_284296_mask.png,giraffe
+real/teddy bear_50844.png,fake/glide_inpainting_val2017_50844_up.png,mask/teddy bear_50844_mask.png,teddy bear
+real/apple_424721.png,fake/glide_inpainting_val2017_424721_up.png,mask/apple_424721_mask.png,apple
+real/car_225532.png,fake/glide_inpainting_val2017_225532_up.png,mask/car_225532_mask.png,car
+real/mouse_409630.png,fake/glide_inpainting_val2017_409630_up.png,mask/mouse_409630_mask.png,mouse
+real/stop sign_104198.png,fake/glide_inpainting_val2017_104198_up.png,mask/stop sign_104198_mask.png,stop sign
+real/toilet_272416.png,fake/glide_inpainting_val2017_272416_up.png,mask/toilet_272416_mask.png,toilet
+real/elephant_270402.png,fake/glide_inpainting_val2017_270402_up.png,mask/elephant_270402_mask.png,elephant
+real/orange_248980.png,fake/glide_inpainting_val2017_248980_up.png,mask/orange_248980_mask.png,orange
+real/handbag_23023.png,fake/glide_inpainting_val2017_23023_up.png,mask/handbag_23023_mask.png,handbag
+real/tv_453722.png,fake/glide_inpainting_val2017_453722_up.png,mask/tv_453722_mask.png,tv
+real/bird_186938.png,fake/glide_inpainting_val2017_186938_up.png,mask/bird_186938_mask.png,bird
+real/bicycle_101762.png,fake/glide_inpainting_val2017_101762_up.png,mask/bicycle_101762_mask.png,bicycle
+real/banana_348708.png,fake/glide_inpainting_val2017_348708_up.png,mask/banana_348708_mask.png,banana
+real/zebra_110211.png,fake/glide_inpainting_val2017_110211_up.png,mask/zebra_110211_mask.png,zebra
+real/cow_133778.png,fake/glide_inpainting_val2017_133778_up.png,mask/cow_133778_mask.png,cow
+real/clock_344614.png,fake/glide_inpainting_val2017_344614_up.png,mask/clock_344614_mask.png,clock
+real/dog_392818.png,fake/glide_inpainting_val2017_392818_up.png,mask/dog_392818_mask.png,dog
+real/sandwich_120853.png,fake/glide_inpainting_val2017_120853_up.png,mask/sandwich_120853_mask.png,sandwich
+real/motorcycle_48924.png,fake/glide_inpainting_val2017_48924_up.png,mask/motorcycle_48924_mask.png,motorcycle
+real/tv_66635.png,fake/glide_inpainting_val2017_66635_up.png,mask/tv_66635_mask.png,tv
+real/tv_56344.png,fake/glide_inpainting_val2017_56344_up.png,mask/tv_56344_mask.png,tv
+real/skateboard_544052.png,fake/glide_inpainting_val2017_544052_up.png,mask/skateboard_544052_mask.png,skateboard

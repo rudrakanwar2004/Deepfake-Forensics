@@ -1,0 +1,23 @@
+{
+    "model": "EfficientNet-B0 CIFAKE Fine-Tuned",
+    "evaluation_dataset": "StyleGAN",
+    "evaluation_type": "Cross-Dataset Evaluation",
+    "accuracy": 0.4584,
+    "macro_precision": 0.4394,
+    "macro_recall": 0.4447,
+    "macro_f1": 0.4366,
+    "confusion_matrix": [
+        [
+            633,
+            417
+        ],
+        [
+            630,
+            253
+        ]
+    ],
+    "class_labels": [
+        "FAKE",
+        "REAL"
+    ]
+}

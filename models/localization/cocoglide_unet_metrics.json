@@ -1,0 +1,17 @@
+{
+    "dataset": "CoCoGlide",
+    "model": "U-Net with EfficientNet-B0 encoder",
+    "test_samples": 77,
+    "test_loss": 1.0994971386798016,
+    "test_dice": 0.8167965823496797,
+    "test_iou": 0.6903264224605933,
+    "best_validation_dice": 0.8267544181344291,
+    "image_size": 256,
+    "mask_convention": {
+        "0": "unmodified",
+        "1": "manipulated"
+    },
+    "prediction_threshold": 0.3,
+    "validation_dice_at_threshold": 0.8394,
+    "validation_iou_at_threshold": 0.7232
+}
