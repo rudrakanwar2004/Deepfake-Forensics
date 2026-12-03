@@ -1,3 +1,4 @@
+
 import path from "path";
 import { fileURLToPath } from "url";
 import tailwindcss from "@tailwindcss/vite";
@@ -7,12 +8,22 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(), viteSingleFile()],
+
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),
+    },
+  },
+
+  server: {
+    proxy: {
+      "/backend": {
+        target: "http://127.0.0.1:8000",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/backend/, ""),
+      },
     },
   },
 });

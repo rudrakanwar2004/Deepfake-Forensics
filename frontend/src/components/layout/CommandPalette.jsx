@@ -1,129 +1,391 @@
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { Search, CornerDownLeft, Sun, Zap, Plus, FileImage } from "lucide-react";
+import {
+  Search,
+  CornerDownLeft,
+  Sun,
+  Zap,
+  Plus,
+  FileImage,
+} from "lucide-react";
+
 import { useApp } from "../../context/AppContext.jsx";
-import { CATEGORIES } from "../../data/mockAnalyses.js";
 import { NAV_ITEMS } from "./Sidebar.jsx";
 
 export default function CommandPalette() {
-  const { paletteOpen, setPaletteOpen, navigate, history, openAnalysis, settings, setSetting, toast } = useApp();
+  const {
+    paletteOpen,
+    setPaletteOpen,
+    navigate,
+    history,
+    openAnalysis,
+    settings,
+    setSetting,
+    toast,
+  } = useApp();
+
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
+
   const inputRef = useRef(null);
   const listRef = useRef(null);
 
+  const analyses = Array.isArray(history) ? history : [];
+
+  const theme = settings?.theme ?? "dark";
+  const animationsEnabled = Boolean(settings?.animations);
+
+  // Focus the search field whenever the palette opens.
   useEffect(() => {
-    if (paletteOpen) {
-      setQuery("");
-      setIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 20);
-    }
+    if (!paletteOpen) return;
+
+    setQuery("");
+    setIndex(0);
+
+    const timer = window.setTimeout(() => {
+      inputRef.current?.focus();
+    }, 20);
+
+    return () => window.clearTimeout(timer);
   }, [paletteOpen]);
 
+  // Build and filter available commands.
   const items = useMemo(() => {
-    const close = () => setPaletteOpen(false);
+    const closePalette = () => setPaletteOpen(false);
+
     const all = [
-      { group: "Actions", icon: Plus, label: "Start new analysis", hint: "Upload or pick a sample", run: () => navigate("new") },
       {
+        id: "action-new-analysis",
+        group: "Actions",
+        icon: Plus,
+        label: "Start new analysis",
+        hint: "Upload an image",
+        run: () => navigate("new"),
+      },
+      {
+        id: "action-theme",
         group: "Actions",
         icon: Sun,
-        label: `Switch to ${settings.theme === "dark" ? "light" : "dark"} theme`,
-        run: () => setSetting("theme", settings.theme === "dark" ? "light" : "dark"),
-      },
-      {
-        group: "Actions",
-        icon: Zap,
-        label: settings.animations ? "Turn animations off" : "Turn animations on",
+        label: `Switch to ${theme === "dark" ? "light" : "dark"} theme`,
+        hint: "Change appearance",
         run: () => {
-          setSetting("animations", !settings.animations);
-          toast({ type: "info", title: settings.animations ? "Animations off" : "Animations on" });
+          setSetting("theme", theme === "dark" ? "light" : "dark");
         },
       },
-      ...NAV_ITEMS.map((n) => ({ group: "Go to", icon: n.icon, label: n.label, run: () => navigate(n.id) })),
-      ...history.map((h) => ({
-        group: "Analyses",
-        icon: FileImage,
-        label: h.fileName,
-        hint: `${CATEGORIES[h.category].label} · ${h.scores.real}% real`,
-        run: () => openAnalysis(h.id),
+      {
+        id: "action-animations",
+        group: "Actions",
+        icon: Zap,
+        label: animationsEnabled
+          ? "Turn animations off"
+          : "Turn animations on",
+        hint: "Change interface behavior",
+        run: () => {
+          setSetting("animations", !animationsEnabled);
+
+          toast?.({
+            type: "info",
+            title: animationsEnabled
+              ? "Animations off"
+              : "Animations on",
+          });
+        },
+      },
+
+      // Application navigation.
+      ...NAV_ITEMS.map((item) => ({
+        id: `navigation-${item.id}`,
+        group: "Go to",
+        icon: item.icon,
+        label: item.label,
+        hint: "Navigate to section",
+        run: () => navigate(item.id),
       })),
+
+      // Saved analysis records.
+      ...analyses
+        .filter(
+          (analysis) =>
+            analysis &&
+            analysis.id != null &&
+            String(analysis.id).trim() !== ""
+        )
+        .map((analysis) => ({
+          id: `analysis-${String(analysis.id)}`,
+          group: "Analyses",
+          icon: FileImage,
+          label: analysis.fileName || "Untitled image analysis",
+          hint: "Open saved analysis",
+          run: () => openAnalysis(analysis.id),
+        })),
     ];
-    const q = query.trim().toLowerCase();
-    const filtered = q ? all.filter((i) => `${i.label} ${i.hint || ""} ${i.group}`.toLowerCase().includes(q)) : all.filter((i) => i.group !== "Analyses").concat(all.filter((i) => i.group === "Analyses").slice(0, 4));
-    return filtered.map((i) => ({
-      ...i,
+
+    const normalizedQuery = query.trim().toLowerCase();
+
+    let filtered;
+
+    if (normalizedQuery) {
+      filtered = all.filter((item) =>
+        `${item.label} ${item.hint || ""} ${item.group}`
+          .toLowerCase()
+          .includes(normalizedQuery)
+      );
+    } else {
+      filtered = [
+        ...all.filter((item) => item.group !== "Analyses"),
+        ...all
+          .filter((item) => item.group === "Analyses")
+          .slice(0, 4),
+      ];
+    }
+
+    return filtered.map((item) => ({
+      ...item,
       run: () => {
-        close();
-        i.run();
+        closePalette();
+        item.run();
       },
     }));
-  }, [query, history, navigate, openAnalysis, settings, setSetting, setPaletteOpen, toast]);
+  }, [
+    query,
+    analyses,
+    navigate,
+    openAnalysis,
+    theme,
+    animationsEnabled,
+    setSetting,
+    setPaletteOpen,
+    toast,
+  ]);
 
-  useEffect(() => setIndex(0), [query]);
+  // Reset the active command when the query changes.
   useEffect(() => {
-    listRef.current?.querySelector(`[data-idx="${index}"]`)?.scrollIntoView({ block: "nearest" });
-  }, [index]);
+    setIndex(0);
+  }, [query]);
+
+  // Keep the active command inside the visible results area.
+  useEffect(() => {
+    if (!paletteOpen || items.length === 0) return;
+
+    listRef.current
+      ?.querySelector(`[data-idx="${index}"]`)
+      ?.scrollIntoView({
+        block: "nearest",
+      });
+  }, [index, items.length, paletteOpen]);
+
+  // Keep the active index within the filtered results.
+  useEffect(() => {
+    setIndex((current) =>
+      Math.min(Math.max(items.length - 1, 0), current)
+    );
+  }, [items.length]);
 
   if (!paletteOpen) return null;
 
-  const onKeyDown = (e) => {
-    if (e.key === "Escape") setPaletteOpen(false);
-    else if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setIndex((i) => Math.min(items.length - 1, i + 1));
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setIndex((i) => Math.max(0, i - 1));
-    } else if (e.key === "Enter") {
-      e.preventDefault();
+  const activeOptionId =
+    items.length > 0 ? `command-option-${index}` : undefined;
+
+  // Keyboard navigation.
+  const onKeyDown = (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      setPaletteOpen(false);
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+
+      setIndex((current) =>
+        Math.min(Math.max(items.length - 1, 0), current + 1)
+      );
+
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+
+      setIndex((current) => Math.max(0, current - 1));
+
+      return;
+    }
+
+    if (event.key === "Home" && items.length > 0) {
+      event.preventDefault();
+      setIndex(0);
+      return;
+    }
+
+    if (event.key === "End" && items.length > 0) {
+      event.preventDefault();
+      setIndex(items.length - 1);
+      return;
+    }
+
+    if (
+      event.key === "Enter" &&
+      !event.isComposing &&
+      items.length > 0
+    ) {
+      event.preventDefault();
       items[index]?.run();
     }
   };
 
   let lastGroup = null;
+
   return (
-    <div className="fixed inset-0 z-[90] flex items-start justify-center p-4 pt-[12vh]" onKeyDown={onKeyDown}>
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setPaletteOpen(false)} aria-hidden="true" />
-      <div role="dialog" aria-modal="true" aria-label="Command palette" className="panel pop-in relative w-full max-w-xl overflow-hidden" style={{ background: "var(--surface)" }}>
+    <div
+      className="fixed inset-0 z-[90] flex items-start justify-center p-4 pt-[12vh]"
+      onKeyDown={onKeyDown}
+    >
+      {/* Backdrop */}
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close command palette"
+        className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm"
+        onClick={() => setPaletteOpen(false)}
+      />
+
+      {/* Command palette */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        className="panel pop-in relative w-full max-w-xl overflow-hidden"
+        style={{
+          background: "var(--surface)",
+        }}
+      >
+        {/* Search input */}
         <div className="flex items-center gap-3 border-b border-line px-4">
-          <Search size={17} className="text-mute" aria-hidden="true" />
+          <Search
+            size={17}
+            className="shrink-0 text-mute"
+            aria-hidden="true"
+          />
+
           <input
             ref={inputRef}
+            type="text"
+            role="combobox"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search pages, analyses and actions…"
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search pages, analyses and actions..."
             aria-label="Search commands"
-            className="h-14 flex-1 bg-transparent text-sm outline-none placeholder:text-mute"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls="command-results"
+            aria-activedescendant={activeOptionId}
+            autoComplete="off"
+            spellCheck={false}
+            className="h-14 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-mute"
           />
-          <kbd className="rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-mute">ESC</kbd>
+
+          <kbd className="shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[10px] text-mute">
+            ESC
+          </kbd>
         </div>
-        <ul ref={listRef} className="scrollbar-thin max-h-[50vh] overflow-y-auto p-2" role="listbox">
-          {items.length === 0 && <li className="px-4 py-10 text-center text-sm text-mute">No results for “{query}”.</li>}
-          {items.map((it, i) => {
-            const header = it.group !== lastGroup;
-            lastGroup = it.group;
-            const Icon = it.icon;
+
+        {/* Command results */}
+        <ul
+          ref={listRef}
+          id="command-results"
+          className="scrollbar-thin max-h-[50vh] overflow-y-auto p-2"
+          role="listbox"
+          aria-label="Available commands"
+        >
+          {items.length === 0 && (
+            <li
+              className="px-4 py-10 text-center text-sm text-mute"
+              role="presentation"
+            >
+              No results for "{query}".
+            </li>
+          )}
+
+          {items.map((item, itemIndex) => {
+            const showGroupHeader = item.group !== lastGroup;
+            lastGroup = item.group;
+
+            const Icon = item.icon;
+            const isActive = itemIndex === index;
+
             return (
-              <li key={`${it.group}-${it.label}-${i}`} role="presentation">
-                {header && <p className="hud-label px-3 pb-1 pt-3">{it.group}</p>}
+              <li
+                key={item.id}
+                role="presentation"
+              >
+                {showGroupHeader && (
+                  <p className="hud-label px-3 pb-1 pt-3">
+                    {item.group}
+                  </p>
+                )}
+
                 <button
+                  id={`command-option-${itemIndex}`}
                   type="button"
                   role="option"
-                  aria-selected={i === index}
-                  data-idx={i}
-                  onClick={it.run}
-                  onMouseMove={() => setIndex(i)}
-                  className={clsx("flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors", i === index ? "bg-accent/10 text-accent" : "text-ink")}
+                  aria-selected={isActive}
+                  data-idx={itemIndex}
+                  onClick={item.run}
+                  onMouseMove={() => {
+                    if (!isActive) setIndex(itemIndex);
+                  }}
+                  className={clsx(
+                    "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors",
+                    isActive
+                      ? "bg-accent/10 text-accent"
+                      : "text-ink hover:bg-surface-2"
+                  )}
                 >
-                  <Icon size={16} className="shrink-0" aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate">{it.label}</span>
-                  {it.hint && <span className="hidden truncate text-xs text-mute sm:block">{it.hint}</span>}
-                  {i === index && <CornerDownLeft size={13} aria-hidden="true" />}
+                  <Icon
+                    size={16}
+                    className="shrink-0"
+                    aria-hidden="true"
+                  />
+
+                  <span className="min-w-0 flex-1 truncate">
+                    {item.label}
+                  </span>
+
+                  {item.hint && (
+                    <span className="hidden truncate text-xs text-mute sm:block">
+                      {item.hint}
+                    </span>
+                  )}
+
+                  {isActive && (
+                    <CornerDownLeft
+                      size={13}
+                      className="shrink-0"
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               </li>
             );
           })}
         </ul>
+
+        {/* Keyboard shortcut footer */}
+        <div className="flex items-center justify-between border-t border-line px-4 py-2.5">
+          <p className="text-[10px] text-mute">
+            Navigate with ↑ ↓ keys
+          </p>
+
+          <p className="text-[10px] text-mute">
+            <kbd className="rounded border border-line px-1 py-0.5 font-mono">
+              ENTER
+            </kbd>
+            {" "}to select
+          </p>
+        </div>
       </div>
     </div>
   );

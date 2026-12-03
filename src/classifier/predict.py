@@ -79,15 +79,56 @@ def predict_classifier(image: Image.Image, model_name: str):
 
 def predict_both_classifiers(image: Image.Image):
 
-    cifake_results = predict_classifier(
-        image, "cifake"
+    cifake_results = predict_classifier(image, "cifake")
+    stylegan_results = predict_classifier(image, "stylegan")
+
+    # 1. Get individual model predictions
+    cifake_prediction = (
+        "FAKE"
+        if cifake_results["FAKE"] >= cifake_results["REAL"]
+        else "REAL"
     )
 
-    stylegan_results = predict_classifier(
-        image, "stylegan"
+    stylegan_prediction = (
+        "FAKE"
+        if stylegan_results["Fake"] >= stylegan_results["Real"]
+        else "REAL"
     )
 
+    # 2. Calculate average scores
+    average_fake = round(
+        (cifake_results["FAKE"] + stylegan_results["Fake"]) / 2,
+        2
+    )
+
+    average_real = round(
+        (cifake_results["REAL"] + stylegan_results["Real"]) / 2,
+        2
+    )
+
+    # 3. Check whether both models agree
+    models_agree = cifake_prediction == stylegan_prediction
+
+    # 4. Generate unified prediction
+    unified_prediction = (
+        cifake_prediction if models_agree else "UNCERTAIN"
+    )
+
+    # 5. Return complete classification results
     return {
-        "cifake": cifake_results,
-        "stylegan": stylegan_results
+        "cifake": {
+            **cifake_results,
+            "prediction": cifake_prediction
+        },
+        "stylegan": {
+            **stylegan_results,
+            "prediction": stylegan_prediction
+        },
+        "aggregate": {
+            "FAKE": average_fake,
+            "REAL": average_real,
+            "prediction": unified_prediction,
+            "models_agree": models_agree
+        }
     }
+

@@ -1,3 +1,4 @@
+
 import {
   ScanFace,
   UserRound,
@@ -24,7 +25,14 @@ import {
   HelpCircle,
 } from "lucide-react";
 
-const ICONS = {
+/**
+ * VeriSight - Icon Registry
+ *
+ * Centralized mapping of icon names to Lucide React components.
+ * Used by classification, findings, metadata and forensic panels.
+ */
+
+const ICONS = Object.freeze({
   ScanFace,
   UserRound,
   Users,
@@ -48,8 +56,38 @@ const ICONS = {
   ShieldCheck,
   Bot,
   HelpCircle,
-};
+});
 
+/**
+ * Returns the requested Lucide icon component.
+ *
+ * Falls back to Scan when the name is missing or unknown.
+ *
+ * Usage:
+ * const Icon = getIcon("ShieldCheck");
+ * return <Icon size={20} />;
+ */
 export function getIcon(name) {
-  return ICONS[name] || Scan;
+  if (typeof name !== "string" || !name.trim()) {
+    return Scan;
+  }
+
+  return ICONS[name.trim()] || Scan;
+}
+
+/**
+ * Checks whether an icon name exists in the registry.
+ */
+export function hasIcon(name) {
+  return (
+    typeof name === "string" &&
+    Object.prototype.hasOwnProperty.call(ICONS, name.trim())
+  );
+}
+
+/**
+ * Returns all registered icon names.
+ */
+export function getAvailableIcons() {
+  return Object.keys(ICONS);
 }

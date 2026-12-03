@@ -22,6 +22,14 @@ LOCALIZATION_TRANSFORM = transforms.Compose([
 ])
 
 
+def get_priority(score):
+    if score >= 0.70:
+        return "High"
+    elif score >= 0.45:
+        return "Medium"
+    return "Low"
+
+
 def predict_localization(image: Image.Image):
     model = model_loader.cocoglide
 
@@ -42,16 +50,16 @@ def predict_localization(image: Image.Image):
 
     probability_map = probability_map.cpu().numpy()
 
-    threshold = 0.30
-
-    binary_mask = (probability_map >= threshold).astype(np.uint8)
-
-    # Resize the mask to the original image dimensions.
-    binary_mask = cv2.resize(
-        binary_mask,
+    # Resize probability map to original image dimensions.
+    probability_map = cv2.resize(
+        probability_map.astype(np.float32),
         (original_width, original_height),
-        interpolation=cv2.INTER_NEAREST
+        interpolation=cv2.INTER_LINEAR
     )
+
+    # Generate binary mask.
+    threshold = 0.30
+    binary_mask = (probability_map >= threshold).astype(np.uint8)
 
     # Find connected manipulated regions.
     contours, _ = cv2.findContours(
@@ -68,21 +76,64 @@ def predict_localization(image: Image.Image):
         if width * height < 100:
             continue
 
+        # Extract probability values inside this bounding box.
+        region_probabilities = probability_map[
+            y:y + height,
+            x:x + width
+        ]
+
+        if region_probabilities.size == 0:
+            continue
+
+        # Calculate average CoCoGlide probability.
+        localization_score = float(
+            np.mean(region_probabilities)
+        )
+
         bounding_boxes.append({
             "x": int(x),
             "y": int(y),
             "width": int(width),
-            "height": int(height)
+            "height": int(height),
+
+            "localization_score": round(
+                localization_score, 4
+            ),
+
+            "priority": get_priority(localization_score)
         })
+
+    # Highest-scoring region receives priority number 1.
+    bounding_boxes.sort(
+        key=lambda box: box["localization_score"],
+        reverse=True
+    )
+
+    for index, box in enumerate(bounding_boxes, start=1):
+        box["priority_number"] = index
 
     manipulated_pixels = int(np.count_nonzero(binary_mask))
     total_pixels = int(binary_mask.size)
 
+    print("\n========== COCOGLIDE DEBUG ==========")
+
+    for box in bounding_boxes:
+        print(
+            f"Region: {box['priority_number']} | "
+            f"Score: {box['localization_score']} | "
+            f"Priority: {box['priority']}"
+        )
+
+    print("====================================\n")
+
     return {
         "manipulation_detected": manipulated_pixels > 0,
+
         "manipulated_percentage": round(
             (manipulated_pixels / total_pixels) * 100, 2
         ),
+
         "bounding_boxes": bounding_boxes,
+
         "mask": binary_mask
     }

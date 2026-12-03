@@ -4,7 +4,6 @@ import Overview from "./pages/Overview.jsx";
 import NewAnalysis from "./pages/NewAnalysis.jsx";
 import AnalysisHistory from "./pages/AnalysisHistory.jsx";
 import ForensicFindings from "./pages/ForensicFindings.jsx";
-import ContextVerification from "./pages/ContextVerification.jsx";
 import Settings from "./pages/Settings.jsx";
 
 const PAGES = {
@@ -12,7 +11,6 @@ const PAGES = {
   new: NewAnalysis,
   history: AnalysisHistory,
   findings: ForensicFindings,
-  context: ContextVerification,
   settings: Settings,
 };
 
