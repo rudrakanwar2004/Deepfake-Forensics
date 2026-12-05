@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import clsx from "clsx";
 import {
   LayoutDashboard,
@@ -39,6 +39,8 @@ function NavContent({
     setSetting,
   } = useApp();
 
+  const isLight = settings?.theme === "light";
+
   const historyCount = Array.isArray(history)
     ? history.length
     : 0;
@@ -67,11 +69,40 @@ function NavContent({
   };
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
+
+      {/* VeriSight brand */}
+      <div
+        className={clsx(
+          "flex shrink-0 items-center justify-center border-b transition-colors duration-200",
+          isLight ? "border-slate-200" : "border-white/10",
+          collapsed ? "px-2 py-5" : "px-4 py-5"
+        )}
+      >
+        <img
+          src={
+            collapsed
+              ? "/verisight-favicon.png"
+              : "/verisight-logo.png"
+          }
+          alt="VeriSight"
+          className={clsx(
+            "object-contain transition-all duration-300",
+            collapsed
+              ? "h-10 w-10"
+              : "h-auto w-full max-w-[210px]"
+          )}
+        />
+      </div>
+
       {/* Primary navigation */}
       <nav
         aria-label="Primary navigation"
-        className="flex-1 space-y-1 overflow-y-auto p-3"
+        className="sidebar-nav-scroll min-h-0 flex-1 space-y-1 overflow-y-auto p-3"
+        style={{
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
+        }}
       >
         <p
           className={clsx(
@@ -96,24 +127,32 @@ function NavContent({
               aria-label={collapsed ? item.label : undefined}
               title={collapsed ? item.label : undefined}
               className={clsx(
-                "focus-ring group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+                "focus-ring group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-300",
                 collapsed && "justify-center px-0",
                 active
-                  ? "bg-accent/10 text-accent"
-                  : "text-mute hover:bg-surface-2 hover:text-ink"
+                  ? isLight
+                    ? "border border-cyan-600/25 bg-gradient-to-r from-cyan-500/15 via-cyan-400/10 to-violet-500/15 text-cyan-800 shadow-[0_4px_16px_rgba(8,145,178,0.10)]"
+                    : "border border-cyan-300/30 bg-gradient-to-r from-cyan-400/20 via-cyan-400/10 to-violet-500/20 text-cyan-200 shadow-[0_0_20px_rgba(34,211,238,0.12)]"
+                  : isLight
+                    ? "border border-transparent text-slate-600 hover:border-slate-200 hover:bg-slate-100 hover:text-slate-950"
+                    : "border border-transparent text-mute hover:border-white/10 hover:bg-white/[0.05] hover:text-ink"
               )}
             >
-              {/* Active route indicator */}
               {active && (
                 <span
-                  className="absolute -left-3 top-2 h-[calc(100%-1rem)] w-[3px] rounded-r-full bg-accent shadow-[0_0_12px_var(--accent)]"
+                  className="absolute -left-3 top-2 h-[calc(100%-1rem)] w-[3px] rounded-r-full bg-gradient-to-b from-cyan-300 to-violet-400 shadow-[0_0_12px_rgba(34,211,238,0.8)]"
                   aria-hidden="true"
                 />
               )}
 
               <Icon
                 size={18}
-                className="shrink-0"
+                className={clsx(
+                  "shrink-0 transition-colors",
+                  active
+                    ? "text-cyan-300"
+                    : "group-hover:text-cyan-300"
+                )}
                 aria-hidden="true"
               />
 
@@ -123,14 +162,17 @@ function NavContent({
                 </span>
               )}
 
-              {/* Expanded sidebar count */}
               {!collapsed && count !== null && (
                 <span
                   className={clsx(
                     "rounded-full px-1.5 py-px font-mono text-[10px]",
                     active
-                      ? "bg-accent/20"
-                      : "bg-surface-3"
+                      ? isLight
+                        ? "bg-cyan-100 text-cyan-800"
+                        : "bg-cyan-300/15 text-cyan-200"
+                      : isLight
+                        ? "bg-slate-100 text-slate-500"
+                        : "bg-white/[0.06] text-mute"
                   )}
                   aria-label={`${count} ${
                     item.id === "history" ? "analyses" : "findings"
@@ -140,10 +182,9 @@ function NavContent({
                 </span>
               )}
 
-              {/* Collapsed sidebar indicator */}
               {collapsed && count !== null && count > 0 && (
                 <span
-                  className="absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full bg-accent"
+                  className="absolute right-2 top-1.5 h-1.5 w-1.5 rounded-full bg-cyan-300"
                   aria-hidden="true"
                 />
               )}
@@ -153,10 +194,18 @@ function NavContent({
       </nav>
 
       {/* Sidebar footer */}
-      <div className="space-y-3 border-t border-line p-3">
+      <div
+        className={clsx(
+          "shrink-0 space-y-3 border-t p-3 transition-colors duration-200",
+          isLight ? "border-slate-200" : "border-white/10"
+        )}
+      >
         <div
           className={clsx(
-            "rounded-xl border border-accent/20 bg-accent/5 p-3",
+            "rounded-xl border p-3 transition-colors duration-200",
+            isLight
+              ? "border-cyan-700/15 bg-gradient-to-br from-cyan-50 to-violet-50"
+              : "border-cyan-300/15 bg-gradient-to-br from-cyan-400/[0.07] to-violet-500/[0.07]",
             collapsed && "p-2"
           )}
         >
@@ -169,12 +218,12 @@ function NavContent({
           >
             <ShieldCheck
               size={15}
-              className="shrink-0 text-accent"
+              className="shrink-0 text-cyan-300"
               aria-hidden="true"
             />
 
             {!collapsed && (
-              <span className="hud-label !text-accent">
+              <span className="hud-label !text-cyan-300">
                 VeriSight Forensics
               </span>
             )}
@@ -197,7 +246,10 @@ function NavContent({
             }
             aria-expanded={!collapsed}
             className={clsx(
-              "focus-ring flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-mute transition-colors hover:bg-surface-2 hover:text-ink",
+              "focus-ring flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+              isLight
+                ? "text-slate-600 hover:bg-slate-100 hover:text-cyan-800"
+                : "text-mute hover:bg-white/[0.06] hover:text-cyan-200",
               collapsed && "justify-center px-0"
             )}
           >
@@ -229,6 +281,7 @@ export default function Sidebar() {
   } = useApp();
 
   const collapsed = Boolean(settings?.sidebarCollapsed);
+  const isLight = settings?.theme === "light";
 
   const drawerRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -313,7 +366,6 @@ export default function Sidebar() {
     return () => {
       window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", handleKeyDown);
-
       document.body.style.overflow = previousOverflow;
     };
   }, [mobileNavOpen, setMobileNavOpen]);
@@ -324,10 +376,13 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Desktop sidebar */}
+      {/* Desktop floating glass sidebar */}
       <aside
         className={clsx(
-          "sticky top-16 z-30 hidden h-[calc(100vh-4rem)] shrink-0 border-r border-line bg-surface/70 backdrop-blur-xl transition-[width] duration-300 lg:block",
+          "sticky top-5 z-30 hidden h-[calc(100vh-5rem)] shrink-0 self-start overflow-hidden rounded-[24px] border backdrop-blur-2xl transition-[width,background-color,border-color,box-shadow] duration-300 lg:block",
+          isLight
+            ? "border-slate-200/90 bg-white/90 shadow-[0_16px_45px_rgba(30,55,90,0.13)]"
+            : "border-cyan-300/20 bg-[#080d1b]/75 shadow-[0_0_35px_rgba(34,211,238,0.08),0_20px_60px_rgba(0,0,0,0.4)]",
           collapsed ? "w-[76px]" : "w-64"
         )}
       >
@@ -370,14 +425,22 @@ export default function Sidebar() {
           aria-modal="true"
           aria-labelledby="mobile-navigation-title"
           className={clsx(
-            "absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-line bg-surface shadow-2xl transition-transform duration-300",
+            "absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r shadow-2xl backdrop-blur-2xl transition-transform duration-300",
+            isLight
+              ? "border-slate-200 bg-white/95 text-slate-900"
+              : "border-white/10 bg-[#080d1b]/95",
             mobileNavOpen
               ? "translate-x-0"
               : "-translate-x-full"
           )}
         >
           {/* Drawer header */}
-          <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
+          <div
+            className={clsx(
+              "flex h-16 shrink-0 items-center justify-between border-b px-4",
+              isLight ? "border-slate-200" : "border-white/10"
+            )}
+          >
             <span
               id="mobile-navigation-title"
               className="text-sm font-semibold"
@@ -390,7 +453,12 @@ export default function Sidebar() {
               type="button"
               onClick={closeDrawer}
               aria-label="Close navigation"
-              className="focus-ring rounded-lg p-2 text-mute hover:bg-surface-2 hover:text-ink"
+              className={clsx(
+                "focus-ring rounded-lg p-2 transition-colors",
+                isLight
+                  ? "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                  : "text-mute hover:bg-white/[0.06] hover:text-ink"
+              )}
             >
               <X
                 size={18}

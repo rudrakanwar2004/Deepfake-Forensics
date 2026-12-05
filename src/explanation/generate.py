@@ -1,6 +1,7 @@
 import base64
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 from io import BytesIO
@@ -30,7 +31,8 @@ def call_ollama(
     prompt,
     encoded_image=None,
     timeout=300,
-    num_predict=500
+    num_predict=500,
+    operation_name="Ollama request"
 ):
     """
     Send a request to Ollama and return its generated response.
@@ -40,6 +42,8 @@ def call_ollama(
         "prompt": prompt,
         "stream": False,
         "think": False,
+        # Keep the model loaded between sequential analysis stages.
+        "keep_alive": "10m",
         "options": {
             "temperature": 0.2,
             "num_predict": num_predict
@@ -60,6 +64,8 @@ def call_ollama(
         },
         method="POST"
     )
+
+    started_at = time.perf_counter()
 
     try:
         with urllib.request.urlopen(
@@ -85,7 +91,20 @@ def call_ollama(
                 "The response may be incomplete."
             )
 
+        elapsed = time.perf_counter() - started_at
+        print(
+            f"[Ollama] {operation_name} completed in {elapsed:.2f}s "
+            f"(generated tokens: {result.get('eval_count', 'unknown')})."
+        )
         return answer
+
+    except TimeoutError as exc:
+        elapsed = time.perf_counter() - started_at
+        raise TimeoutError(
+            f"{operation_name} timed out after {elapsed:.2f}s "
+            f"(configured socket timeout: {timeout}s). "
+            "Ollama may still be loading the model or generating the response."
+        ) from exc
 
     except urllib.error.HTTPError as exc:
         details = exc.read().decode(
@@ -343,7 +362,8 @@ Return valid JSON only. Do not use Markdown code fences.
         prompt,
         encoded_image=encoded_image,
         timeout=180,
-        num_predict=500
+        num_predict=500,
+        operation_name="Initial visual examination"
     )
     findings = extract_json(response)
 
@@ -444,7 +464,8 @@ Keep the tone objective, grounded, and conversational. Avoid robotic boilerplate
             region_encoded
         ],
         timeout=180,
-        num_predict=250
+        num_predict=250,
+        operation_name="Selected-region examination"
     )
 
 
@@ -665,7 +686,8 @@ Rules:
             prompt,
             encoded_image=crop_images,
             timeout=180,
-            num_predict=500
+            num_predict=500,
+            operation_name="Individual-person visual examination"
         )
         parsed = extract_json(response)
         descriptions = parsed.get("people", [])
@@ -831,7 +853,7 @@ STRICT GUARDRAILS
 ============================================================
 INPUT FINDINGS
 ============================================================
-{json.dumps(findings, indent=2, ensure_ascii=False, default=str)}
+{json.dumps(findings, ensure_ascii=False, default=str, separators=(",", ":"))}
 
 Return ONLY the finished forensic report.
 """
@@ -840,7 +862,8 @@ Return ONLY the finished forensic report.
         prompt,
         encoded_image=None,
         timeout=180,
-        num_predict=700
+        num_predict=700,
+        operation_name="Final forensic report generation"
     )
 
 

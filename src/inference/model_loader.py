@@ -148,13 +148,13 @@ class ModelLoader:
 
         self.cifake = self.load_classifier(
             MODEL_DIR / "classifier" /
-            "efficientnet_cifake_finetuned.pth",
+            "efficientnet_cifake_interpolated_candidate.pth",
             "CIFAKE"
         )
 
         self.stylegan = self.load_classifier(
             MODEL_DIR / "stylegan" /
-            "efficientnet_stylegan_group_best.pth",
+            "efficientnet_stylegan_interpolated_candidate.pth",
             "StyleGAN"
         )
 

@@ -7,7 +7,7 @@ import CommandPalette from "./CommandPalette.jsx";
 import ToastHost from "./ToastHost.jsx";
 
 export default function DashboardLayout({ children }) {
-  // Move focus to the main content when navigating through the skip link.
+  // Preserve keyboard skip-navigation functionality.
   useEffect(() => {
     const main = document.getElementById("main");
 
@@ -27,7 +27,8 @@ export default function DashboardLayout({ children }) {
   }, []);
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen overflow-x-hidden">
+
       {/* Application background */}
       <div
         className="app-backdrop"
@@ -49,32 +50,38 @@ export default function DashboardLayout({ children }) {
 
       {/* Main application shell */}
       <div className="relative z-10 flex min-h-screen flex-col">
+
+        {/* Existing topbar */}
         <Topbar />
 
-        <div className="flex min-w-0 flex-1">
+        {/* Sidebar and page content */}
+        <div className="flex min-w-0 flex-1 items-start gap-4 px-3 pb-5 pt-3 sm:gap-5 sm:px-5 sm:pt-4 lg:gap-6 lg:px-7 xl:px-8">
+
+          {/* Floating sidebar */}
           <Sidebar />
 
+          {/* Main page */}
           <main
             id="main"
             tabIndex={-1}
-            className="min-w-0 flex-1 overflow-x-hidden px-3 py-5 outline-none sm:px-6 sm:py-7 lg:px-8"
+            className="min-w-0 flex-1 overflow-x-hidden px-0 py-2 outline-none sm:py-3"
           >
             {/* Page content */}
-            <div className="mx-auto min-h-[60vh] w-full max-w-[1500px]">
+            <div className="mx-auto min-h-[60vh] w-full max-w-[1600px]">
               {children}
             </div>
 
             {/* Application footer */}
-            <footer className="mx-auto mt-10 max-w-[1500px] border-t border-line pt-4 text-center">
-              <p className="text-[11px] font-medium tracking-[0.16em] text-mute">
+            <footer className="mx-auto mt-12 max-w-[1600px] border-t border-white/10 pt-5 text-center">
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-slate-400">
                 VERISIGHT
               </p>
 
-              <p className="mt-1 text-[11px] leading-relaxed text-mute">
+              <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
                 AI-assisted digital image forensics and manipulation analysis.
               </p>
 
-              <p className="mt-1 text-[10px] leading-relaxed text-mute/70">
+              <p className="mt-1 text-[10px] leading-relaxed text-slate-600">
                 Forensic findings are analytical indicators and should be
                 interpreted in context.
               </p>
@@ -86,6 +93,7 @@ export default function DashboardLayout({ children }) {
       {/* Global application utilities */}
       <CommandPalette />
       <ToastHost />
+
     </div>
   );
 }

@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Info,
@@ -86,6 +85,7 @@ function getErrorMessage(error, fallback) {
 export default function InspectionWorkspace({
   analysis,
   initialSelectedId = null,
+  contextOnly = false,
 }) {
   const {
     resolveImage,
@@ -532,6 +532,22 @@ export default function InspectionWorkspace({
     return null;
   }
 
+    // Dedicated Context Verification route.
+  if (contextOnly) {
+    return (
+      <div className="w-full">
+        <ContextPanel
+          analysis={analysis}
+          contextResult={contextResult}
+          contextLoading={contextLoading}
+          contextError={contextError}
+          onVerifyContext={handleVerifyContext}
+          embedded
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
 
@@ -656,16 +672,6 @@ export default function InspectionWorkspace({
             )}
         </section>
       )}
-
-      {/* Google Cloud Vision context verification */}
-
-      <ContextPanel
-        analysis={analysis}
-        contextResult={contextResult}
-        contextLoading={contextLoading}
-        contextError={contextError}
-        onVerifyContext={handleVerifyContext}
-      />
 
       {/* Forensic disclaimer */}
 

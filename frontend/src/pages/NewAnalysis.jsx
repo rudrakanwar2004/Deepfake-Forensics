@@ -36,7 +36,7 @@ import ClassificationPanel from "../components/forensic/ClassificationPanel.jsx"
 import ExplanationPanel from "../components/forensic/ExplanationPanel.jsx";
 import ContextPanel from "../components/forensic/ContextPanel.jsx";
 
-import { analyzeImageStream } from "../services/api.js";
+import { analyzeImageStream , verifyImageContext } from "../services/api.js";
 import { adaptAnalysisResult } from "../utils/analysisAdapter.js";
 
 /* ============================================================
@@ -192,7 +192,31 @@ function AnalysisPipeline({
   );
 
   return (
-    <div className="space-y-5">
+    <>
+      <style>{`
+        @keyframes veriScanSweep {
+          0% { transform: translate3d(0, 0, 0); opacity: .92; }
+          8% { opacity: 1; }
+          92% { opacity: 1; }
+          100% { transform: translate3d(0, 520%, 0); opacity: .92; }
+        }
+        @keyframes veriScanPulse {
+          0%, 100% { opacity: .48; filter: blur(24px); }
+          50% { opacity: .78; filter: blur(32px); }
+        }
+        @keyframes veriMeshDrift {
+          0% { background-position: 0 0, 0 0; }
+          100% { background-position: 0 34px, 34px 0; }
+        }
+        @keyframes veriContourPulse {
+          0%, 100% { opacity: .22; }
+          50% { opacity: .48; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .veri-scan-beam, .veri-mesh-drift, .veri-contour-pulse { animation: none !important; }
+        }
+      `}</style>
+      <div className="space-y-5">
       <PageHeader
         eyebrow="Step 2 · Live forensic examination"
         title="Examining your image"
@@ -214,48 +238,146 @@ function AnalysisPipeline({
             <Badge tone="info">PROCESSING</Badge>
           </div>
 
-          <div className="relative flex min-h-[320px] items-center justify-center overflow-hidden bg-black p-5">
+          <div className="relative isolate flex min-h-[380px] items-center justify-center overflow-hidden border-y border-cyan-300/15 bg-[#050a15] p-6 shadow-[inset_0_0_65px_rgba(0,0,0,0.75)] sm:min-h-[430px]">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(34,211,238,0.11),transparent_48%),radial-gradient(ellipse_at_75%_15%,rgba(139,92,246,0.13),transparent_42%)]" />
+            <div
+              className="pointer-events-none absolute inset-0 opacity-30"
+              style={{
+                backgroundImage:
+                  "linear-gradient(rgba(80,190,220,0.10) 1px,transparent 1px),linear-gradient(90deg,rgba(80,190,220,0.10) 1px,transparent 1px)",
+                backgroundSize: "34px 34px",
+                maskImage: "radial-gradient(ellipse at center,black 25%,transparent 82%)",
+              }}
+            />
+
             {selected?.src ? (
-              <img
-                src={selected.src}
-                alt="Image undergoing forensic examination"
-                className="max-h-[420px] max-w-full rounded-lg object-contain"
-                draggable={false}
-              />
+              <div
+                className="relative z-[1] w-full max-w-[760px] overflow-hidden rounded-xl border border-cyan-200/25 bg-[#080e1b] p-1.5 shadow-[0_28px_75px_rgba(0,0,0,0.65),0_0_35px_rgba(34,211,238,0.12)]"
+                style={{
+                  transform: "perspective(1100px) rotateX(1.2deg) rotateY(-1.5deg)",
+                  transformStyle: "preserve-3d",
+                }}
+              >
+                <div className="pointer-events-none absolute inset-0 z-[2] rounded-xl border border-white/10" />
+                <img
+                  src={selected.src}
+                  alt="Image undergoing forensic examination"
+                  className="relative z-[1] block max-h-[420px] w-full rounded-lg object-contain"
+                  draggable={false}
+                  style={{
+                    filter: "saturate(1.04) contrast(1.035)",
+                    boxShadow: "0 18px 55px rgba(0,0,0,.42)",
+                  }}
+                />
+
+                <div className="pointer-events-none absolute inset-1 z-[3] rounded-lg bg-[radial-gradient(ellipse_at_center,transparent_48%,rgba(2,8,20,0.42)_100%)]" />
+                <div
+                  className="veri-mesh-drift pointer-events-none absolute inset-1 z-[4] rounded-lg opacity-35"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(rgba(103,232,249,.24) 1px,transparent 1px),linear-gradient(90deg,rgba(103,232,249,.24) 1px,transparent 1px)",
+                    backgroundSize: "34px 34px",
+                    maskImage: "radial-gradient(ellipse at center, black 24%, rgba(0,0,0,.75) 68%, transparent 100%)",
+                    animation: "veriMeshDrift 8s linear infinite",
+                  }}
+                />
+
+                {/* Fine contour mesh for a computer-vision / depth-map feel */}
+                <svg
+                  className="veri-contour-pulse pointer-events-none absolute inset-1 z-[4] h-[calc(100%-8px)] w-[calc(100%-8px)] rounded-lg"
+                  viewBox="0 0 1000 560"
+                  preserveAspectRatio="none"
+                  fill="none"
+                  aria-hidden="true"
+                  style={{ animation: "veriContourPulse 3.8s ease-in-out infinite" }}
+                >
+                  <g stroke="rgba(103,232,249,.58)" strokeWidth="1.15">
+                    <path d="M40 355 C145 280 210 290 295 340 S445 420 535 335 S700 245 835 305 S930 345 970 300" />
+                    <path d="M35 390 C150 315 225 325 310 375 S455 450 550 370 S720 280 850 340 S930 380 970 335" />
+                    <path d="M65 425 C175 350 245 360 330 410 S470 480 565 405 S735 315 865 375 S940 415 970 370" />
+                    <path d="M105 460 C205 390 270 395 350 440 S490 510 585 440 S755 350 880 410 S945 445 970 405" />
+                    <path d="M160 70 C245 110 275 155 315 210 S390 285 465 260 S590 185 680 220 S815 290 930 235" opacity=".55" />
+                  </g>
+                  <g fill="rgba(165,243,252,.88)">
+                    <circle cx="295" cy="340" r="3" />
+                    <circle cx="535" cy="335" r="3" />
+                    <circle cx="835" cy="305" r="3" />
+                    <circle cx="550" cy="370" r="2.5" />
+                    <circle cx="865" cy="375" r="2.5" />
+                  </g>
+                </svg>
+
+                {/* Bright full-frame volumetric scan with a feathered beam edge */}
+                <div
+                  className="veri-scan-beam pointer-events-none absolute inset-x-0 -top-[24%] z-[5] h-[24%]"
+                  style={{
+                    animation: "veriScanSweep 4.8s cubic-bezier(.45,0,.55,1) infinite",
+                    background:
+                      "linear-gradient(to bottom, transparent 0%, rgba(34,211,238,.025) 16%, rgba(34,211,238,.12) 48%, rgba(103,232,249,.22) 72%, rgba(34,211,238,.12) 88%, transparent 100%)",
+                    filter: "blur(8px)",
+                    mixBlendMode: "screen",
+                  }}
+                  aria-hidden="true"
+                >
+                  <div
+                    className="absolute inset-x-[-5%] bottom-[-38px] h-28 rounded-[50%] bg-cyan-300/25 blur-[34px]"
+                    style={{ animation: "veriScanPulse 2.8s ease-in-out infinite" }}
+                  />
+
+                  {/* Bright scan edge with softened ends: no abrupt rectangular cutoff */}
+                  <div
+                    className="absolute inset-x-[-2%] bottom-[13%] h-[3px] rounded-full"
+                    style={{
+                      background:
+                        "linear-gradient(90deg, transparent 0%, rgba(103,232,249,.45) 7%, rgba(207,250,254,.96) 32%, #ecfeff 50%, rgba(207,250,254,.96) 68%, rgba(103,232,249,.45) 93%, transparent 100%)",
+                      boxShadow:
+                        "0 0 5px rgba(207,250,254,.95), 0 0 14px rgba(34,211,238,.9), 0 0 34px rgba(34,211,238,.62), 0 0 65px rgba(34,211,238,.32)",
+                      filter: "blur(1.2px)",
+                    }}
+                  />
+                  <div
+                    className="absolute inset-x-[3%] bottom-[4%] h-12"
+                    style={{
+                      background:
+                        "radial-gradient(ellipse at 50% 0%, rgba(165,243,252,.32), rgba(34,211,238,.13) 42%, transparent 78%)",
+                      filter: "blur(15px)",
+                    }}
+                  />
+                </div>
+
+                {/* Ambient scanner glow behind the image */}
+                <div
+                  className="pointer-events-none absolute -inset-x-4 top-[15%] z-[2] h-[70%] rounded-full bg-cyan-400/[0.035] blur-3xl"
+                  aria-hidden="true"
+                />
+
+                <div className="pointer-events-none absolute inset-4 z-[6]">
+                  <span className="absolute left-0 top-0 h-6 w-6 border-l-2 border-t-2 border-cyan-300/90 shadow-[-2px_-2px_12px_rgba(34,211,238,.25)]" />
+                  <span className="absolute right-0 top-0 h-6 w-6 border-r-2 border-t-2 border-cyan-300/90" />
+                  <span className="absolute bottom-0 left-0 h-6 w-6 border-b-2 border-l-2 border-cyan-300/90" />
+                  <span className="absolute bottom-0 right-0 h-6 w-6 border-b-2 border-r-2 border-cyan-300/90" />
+                </div>
+              </div>
             ) : (
-              <div className="flex flex-col items-center gap-2 text-mute">
+              <div className="relative z-[1] flex flex-col items-center gap-2 text-mute">
                 <ImageIcon size={32} />
-                <span className="text-xs">
-                  Image preview unavailable
-                </span>
+                <span className="text-xs">Image preview unavailable</span>
               </div>
             )}
 
             <div
-              className="pointer-events-none absolute inset-x-0 h-0.5 animate-forensic-scan"
-              style={{
-                background: "var(--accent)",
-                boxShadow: "0 0 15px var(--accent)",
-              }}
+              className="pointer-events-none absolute inset-4 rounded-xl border border-cyan-300/15 shadow-[inset_0_0_45px_rgba(34,211,238,0.045)]"
               aria-hidden="true"
             />
-
-            <div
-              className="pointer-events-none absolute inset-4 border border-accent/40"
-              aria-hidden="true"
-            />
-
-            <span className="absolute left-5 top-5 text-[10px] font-mono text-accent">
-              IMAGE ANALYSIS
+            <span className="absolute left-6 top-6 z-10 rounded bg-[#06111d]/75 px-2 py-1 text-[9px] font-mono tracking-[0.14em] text-cyan-300/90 backdrop-blur">
+              LIVE IMAGE ANALYSIS
             </span>
-
-            <span className="absolute bottom-5 right-5 text-[10px] font-mono text-accent">
+            <span className="absolute bottom-6 right-6 z-10 rounded bg-[#06111d]/75 px-2 py-1 text-[9px] font-mono tracking-[0.12em] text-cyan-300/90 backdrop-blur">
               {currentStageInfo
                 ? `STAGE ${currentStage}/${PIPELINE_STAGES.length}`
-                : "PROCESSING"}
+                : "SCANNING"}
             </span>
           </div>
-
           <div className="space-y-3 p-4">
             <div className="flex items-center justify-between gap-3 text-xs">
               <span className="text-mute">
@@ -324,11 +446,11 @@ function AnalysisPipeline({
                 <div
                   key={stage.id}
                   className={clsx(
-                    "flex items-center gap-3 rounded-lg border p-3 transition-colors",
+                    "group flex items-center gap-3 rounded-xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:border-violet-300/25 hover:bg-white/[0.025]",
                     active
-                      ? "border-accent bg-accent/5"
+                      ? "border-cyan-300/35 bg-cyan-300/[0.07] shadow-[0_0_24px_rgba(34,211,238,0.06)]"
                       : completed
-                        ? "border-accent/30 bg-accent/5"
+                        ? "border-emerald-300/20 bg-emerald-300/[0.045]"
                         : "border-line"
                   )}
                   aria-current={active ? "step" : undefined}
@@ -405,7 +527,7 @@ function AnalysisPipeline({
         </div>
 
         <div
-          className="max-h-64 space-y-3 overflow-y-auto bg-black/20 p-4 font-mono"
+          className="max-h-64 space-y-3 overflow-y-auto rounded-b-xl bg-[#080e1b]/80 p-4 font-mono shadow-inner shadow-black/30"
           aria-live="polite"
         >
           {activityLog.length === 0 && (
@@ -448,7 +570,8 @@ function AnalysisPipeline({
       <p className="text-center text-xs text-mute">
         Please keep this page open while the forensic examination is running.
       </p>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -458,7 +581,7 @@ function AnalysisPipeline({
 
 function AnalysisError({ error, onRetry, onBack }) {
   return (
-    <Panel className="p-5">
+    <Panel className="overflow-hidden border border-rose-400/20 bg-[#111827]/85 p-5 shadow-[0_20px_55px_rgba(0,0,0,0.22)] backdrop-blur-xl">
       <div className="flex items-start gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-danger/30 bg-danger/10 text-danger">
           <AlertTriangle size={19} />
@@ -534,8 +657,13 @@ export default function NewAnalysis() {
 
   const [revealing, setRevealing] = useState(false);
 
-  const [originalImageStatus, setOriginalImageStatus] =
-    useState("idle");
+  const [originalImageStatus, setOriginalImageStatus] = useState("idle");
+
+  // Google Cloud Vision context verification
+  const [contextResult, setContextResult] = useState(null);
+  const [contextLoading, setContextLoading] = useState(false);
+  const [contextError, setContextError] = useState("");
+  
 
   const analysisRequestRef = useRef(false);
   const [tab, setTab] = useState("classification");
@@ -623,6 +751,103 @@ export default function NewAnalysis() {
     loadOriginalFile,
   ]);
 
+  /* ---------- Reset context verification when report changes ---------- */
+
+useEffect(() => {
+  setContextResult(null);
+  setContextError("");
+  setContextLoading(false);
+}, [openEntry?.id]);
+
+/* ==========================================================
+   GOOGLE CLOUD VISION CONTEXT VERIFICATION
+========================================================== */
+
+const handleVerifyContext = async (forceRefresh = false) => {
+  if (!openEntry?.id) {
+    setContextError("No saved analysis is currently selected.");
+    return;
+  }
+
+  if (contextLoading) {
+    return;
+  }
+
+  setContextLoading(true);
+  setContextError("");
+
+  try {
+    /*
+     * Always use the original uploaded image.
+     * Do not use the processed image or a preview URL.
+     */
+
+    let originalFile = getOriginalFile(openEntry.id);
+
+    // Restore the original file from IndexedDB if necessary.
+    if (!originalFile) {
+      originalFile = await loadOriginalFile(openEntry.id);
+    }
+
+    if (!originalFile) {
+      throw new Error(
+        "Original image unavailable. Please re-upload the image from Analysis History."
+      );
+    }
+
+    // Call the separate Google Cloud Vision endpoint.
+    const result = await verifyImageContext(
+      originalFile,
+      forceRefresh
+    );
+
+    if (!result) {
+      throw new Error(
+        "Google Cloud Vision returned an empty response."
+      );
+    }
+
+    setContextResult(result);
+
+    if (result.status !== "success") {
+      throw new Error(
+        result.message ||
+        result.detail ||
+        "Context verification could not be completed."
+      );
+    }
+
+    toast({
+      type: "success",
+      title: "Context verification complete",
+      message: result.cached
+        ? "Retrieved previously cached verification results."
+        : "Google Cloud Vision successfully examined the image.",
+    });
+
+  } catch (error) {
+    console.error(
+      "Google Cloud Vision verification failed:",
+      error
+    );
+
+    setContextError(
+      error?.message || "Unable to verify image context."
+    );
+
+    toast({
+      type: "error",
+      title: "Context verification failed",
+      message:
+        error?.message ||
+        "Unable to contact the context verification service.",
+    });
+
+  } finally {
+    setContextLoading(false);
+  }
+};
+
   /* ---------- Workflow phase ---------- */
 
   const phase =
@@ -662,6 +887,10 @@ export default function NewAnalysis() {
     setRevealing(false);
     setOriginalImageStatus("idle");
     setTab("classification");
+
+    setContextResult(null);
+    setContextLoading(false);
+    setContextError("");
   };
 
   /* ---------- Reset when entering a fresh New Analysis route ---------- */
@@ -999,7 +1228,8 @@ export default function NewAnalysis() {
 
   if (apiStatus === "error" && !openEntry) {
     return (
-      <div className="space-y-5">
+      <div className="relative isolate space-y-5">
+        <div className="pointer-events-none absolute -right-16 -top-10 -z-10 h-72 w-72 rounded-full bg-rose-500/[0.07] blur-[100px]" />
         <PageHeader
           eyebrow="Step 2 · Analysis error"
           title="Analysis interrupted"
@@ -1021,7 +1251,8 @@ export default function NewAnalysis() {
 
   if (phase === "revealing") {
     return (
-      <div>
+      <div className="relative isolate space-y-5">
+        <div className="pointer-events-none absolute -right-16 -top-10 -z-10 h-72 w-72 rounded-full bg-violet-500/[0.07] blur-[100px]" />
         <PageHeader
           eyebrow="Step 3 · Report"
           title="Generating forensic report..."
@@ -1050,7 +1281,8 @@ export default function NewAnalysis() {
       : [];
 
     return (
-      <div key={entry.id}>
+      <div key={entry.id} className="relative isolate space-y-5">
+        <div className="pointer-events-none absolute -right-16 top-0 -z-10 h-72 w-72 rounded-full bg-violet-500/[0.07] blur-[100px]" />
         <PageHeader
           eyebrow="Step 3 · Forensic report"
           title={entry.fileName || "Image analysis"}
@@ -1087,7 +1319,7 @@ export default function NewAnalysis() {
           }
         />
 
-        <div className="space-y-5">
+        <div className="space-y-5 [&>*]:animate-[fadeUp_450ms_ease_both]">
           {originalImageLoading && (
             <Panel className="border border-accent/30 bg-accent/5 p-3">
               <div className="flex items-center gap-2">
@@ -1145,7 +1377,6 @@ export default function NewAnalysis() {
                   id: "context",
                   label: "Context verification",
                   icon: Newspaper,
-                  badge: contextSources.length,
                 },
               ]}
             />
@@ -1165,7 +1396,14 @@ export default function NewAnalysis() {
               )}
 
               {tab === "context" && (
-                <ContextPanel analysis={entry} />
+                <ContextPanel
+                  analysis={entry}
+                  contextResult={contextResult}
+                  contextLoading={contextLoading}
+                  contextError={contextError}
+                  onVerifyContext={handleVerifyContext}
+                  embedded
+                />
               )}
             </div>
           </Panel>
@@ -1179,24 +1417,214 @@ export default function NewAnalysis() {
   ============================================================ */
 
   return (
-    <div>
-      <PageHeader
-        eyebrow="Step 1 · Select an image"
-        title="New analysis"
-        description="Upload an image for AI-based authenticity classification, manipulation inspection, and visual forensic analysis."
-      />
+    <div className="veri-new-page relative isolate min-h-full space-y-6">
+      <style>{`
+        .veri-new-page {
+          --veri-cyan: #18e8f4;
+          --veri-violet: #a855f7;
+          color: #e7f2ff;
+        }
+        .veri-new-page .veri-heading-accent {
+          background: linear-gradient(102deg,#38f3ff 0%,#20c9f4 24%,#5685ff 55%,#a66bff 78%,#e18bff 100%);
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          filter: drop-shadow(0 3px 20px rgba(72,155,255,.24));
+        }
+        .veri-new-page .veri-hero-art {
+          position: relative;
+          height: 230px;
+          min-width: 280px;
+          overflow: visible;
+          align-items: center;
+          justify-content: center;
+        }
+        .veri-new-page .veri-hero-image {
+          display: block;
+          width: min(120%, 390px);
+          max-width: none;
+          height: 120%;
+          object-fit: contain;
+          filter: drop-shadow(0 16px 24px rgba(0,0,0,.24));
+          user-select: none;
+        }
+        .veri-new-page .veri-photo-card {
+          position:absolute; right:12%; top:8px; width:220px; height:142px;
+          border:1px solid rgba(103,232,249,.72); border-radius:17px;
+          transform:rotate(-8deg) rotateY(-13deg);
+          background:
+            linear-gradient(145deg,rgba(9,20,45,.05),rgba(7,11,28,.55)),
+            radial-gradient(ellipse at 25% 18%,#ff9b85 0%,#c25b8c 22%,transparent 44%),
+            linear-gradient(155deg,#263d72 35%,#111d3a 36%,#6179a6 58%,#15213e 59%);
+          box-shadow:0 20px 55px rgba(0,0,0,.38),0 0 32px rgba(34,211,238,.15);
+        }
+        .veri-new-page .veri-photo-card:before {
+          content:""; position:absolute; inset:0; border-radius:inherit;
+          background:linear-gradient(145deg,transparent 38%,rgba(5,12,29,.6)),
+            repeating-linear-gradient(0deg,transparent 0 17px,rgba(103,232,249,.08) 18px),
+            repeating-linear-gradient(90deg,transparent 0 17px,rgba(103,232,249,.08) 18px);
+        }
+        .veri-new-page .veri-photo-card:after {
+          content:""; position:absolute; left:50%; top:-4%; height:108%; width:2px;
+          background:#f0abfc; box-shadow:0 0 12px #d946ef,0 0 26px #c084fc;
+          transform:rotate(24deg);
+        }
+        .veri-new-page .veri-fingerprint {
+          position:absolute; right:3%; bottom:0; z-index:2; width:76px;height:76px;
+          display:grid;place-items:center;border:1px solid rgba(103,232,249,.35);
+          border-radius:20px;background:linear-gradient(145deg,#172b55,#211a48);
+          color:#22e6f3;box-shadow:0 14px 35px #030712aa,0 0 25px #7c3aed33;
+        }
+        .veri-new-page .veri-upload-shell {
+          grid-column:1; grid-row:2;
+          position:relative; min-height:390px; overflow:hidden;
+          border-radius:22px; padding:2px;
+          background:linear-gradient(115deg,#00e5ef,#2575ff 48%,#c044ff);
+          box-shadow:0 0 24px rgba(0,225,245,.16),0 0 55px rgba(168,85,247,.13);
+        }
+        .veri-new-page .veri-upload-shell > .veri-upload-component {
+          height:100%; border-radius:20px; overflow:hidden;
+        }
+        .veri-new-page .veri-pipeline {
+          grid-column:2; grid-row:1 / span 2; align-self:start;
+          margin-top:14px;
+        }
+        .veri-new-page .veri-stage {
+          display:flex;align-items:center;gap:12px;min-height:68px;padding:11px 12px;
+          border:1px solid rgba(107,140,190,.2);border-radius:14px;
+          background:linear-gradient(110deg,rgba(24,42,70,.82),rgba(17,23,49,.88));
+          transition:border-color .2s,transform .2s,background .2s;
+        }
+        .veri-new-page .veri-stage:hover {
+          transform:translateX(3px);border-color:rgba(34,211,238,.48);
+          background:linear-gradient(110deg,rgba(18,57,77,.85),rgba(34,25,68,.9));
+        }
+        @media(max-width:1100px) {
+          .veri-new-page .veri-top-grid { grid-template-columns:1fr !important; }
+          .veri-new-page .veri-pipeline { grid-column:1; grid-row:auto; }
+        .veri-new-page .veri-upload-shell { grid-column:1; grid-row:auto; }
+          .veri-new-page .veri-hero-art { display:none; }
+        }
+        /* Light theme: preserve the dark-mode design while making this page readable in light mode. */
+        .light .veri-new-page { color: #102039; }
+        .light .veri-new-page > .veri-top-grid > div h1 { color: #102039 !important; }
+        .light .veri-new-page > .veri-top-grid > div p { color: #52647d !important; }
+        .light .veri-new-page .veri-heading-accent {
+          background: linear-gradient(102deg,#087f9b 0%,#168fcb 28%,#5366df 62%,#8650d8 84%,#a34dbd 100%);
+          -webkit-background-clip: text; background-clip: text; color: transparent !important;
+          filter: drop-shadow(0 2px 10px rgba(65,105,210,.12));
+        }
+        /* Light mode: give the forensic pipeline a defined blue-grey surface
+           so it stays visually grounded instead of appearing almost white. */
+        .light .veri-new-page .veri-pipeline {
+          background: linear-gradient(145deg,#dce7f3 0%,#d3deed 100%) !important;
+          border-color: rgba(48,78,120,.24) !important;
+          box-shadow: 0 16px 42px rgba(35,65,105,.16), inset 0 1px 0 rgba(255,255,255,.62) !important;
+        }
+        .light .veri-new-page .veri-pipeline h2 { color: #12233d !important; }
+        .light .veri-new-page .veri-pipeline > div + p { color: #4d617c !important; }
+        .light .veri-new-page .veri-stage {
+          background: linear-gradient(110deg,#e8eff8 0%,#dfe8f5 100%);
+          border-color: rgba(55,86,130,.22);
+          box-shadow: 0 5px 14px rgba(35,65,105,.075), inset 0 1px 0 rgba(255,255,255,.7);
+        }
+        .light .veri-new-page .veri-stage:hover {
+          background: linear-gradient(110deg,#d9f1f7 0%,#e8e1f8 100%);
+          border-color: rgba(10,140,168,.42);
+        }
+        /* Darken the pipeline pictograms in light mode for clear contrast. */
+        .light .veri-new-page .veri-stage > span:nth-child(2) {
+          color: #087f9b !important;
+          background: linear-gradient(135deg,#bcecf2 0%,#c9d7fb 100%) !important;
+          border-color: rgba(8,127,155,.34) !important;
+          box-shadow: inset 0 1px 0 rgba(255,255,255,.72), 0 4px 12px rgba(35,88,145,.12) !important;
+        }
+        .light .veri-new-page .veri-stage > span:nth-child(2) svg {
+          color: #087f9b !important;
+          stroke: currentColor !important;
+          stroke-width: 2.25px;
+          opacity: 1 !important;
+        }
+        .light .veri-new-page .veri-stage > span:nth-child(3) > span:first-child { color: #152743 !important; }
+        .light .veri-new-page .veri-stage > span:nth-child(3) > span:last-child { color: #61728a !important; }
+        .light .veri-new-page > p { color: #5b6d85 !important; }
+        .light .veri-new-page .veri-upload-shell {
+          box-shadow: 0 12px 32px rgba(40,105,160,.10),0 8px 30px rgba(130,75,220,.08);
+        }
+        @media(prefers-reduced-motion:reduce) {
+          .veri-new-page * { scroll-behavior:auto !important; transition:none !important; }
+        }
+      `}</style>
+
+      <div className="veri-top-grid grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
+        <div className="min-w-0">
+          <div className="flex items-center justify-between gap-4">
+            <div className="max-w-[650px]">
+              <h1 className="text-4xl font-extrabold tracking-tight text-slate-50 sm:text-5xl">
+                New <span className="veri-heading-accent">Analysis</span>
+              </h1>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
+                Upload an image for AI-based authenticity classification, manipulation inspection, and visual forensic analysis.
+              </p>
+              <div className="mt-5 h-1 w-14 rounded-full bg-gradient-to-r from-cyan-300 to-violet-500 shadow-[0_0_18px_rgba(34,211,238,.6)]" />
+            </div>
+            <div className="veri-hero-art hidden flex-1 md:flex" aria-hidden="true">
+              <img
+                src="/verisight-forensic-hero.png"
+                alt=""
+                className="veri-hero-image"
+                draggable="false"
+              />
+            </div>
+          </div>
+        </div>
+
+      <section className="veri-upload-shell">
+        <ImageUpload
+          key={uploadKey}
+          value={selected}
+          onChange={setSelected}
+          onRemove={clearSelectedImage}
+          onAnalyze={startAnalysis}
+        />
+      </section>
+
+        <aside className="veri-pipeline rounded-2xl border border-slate-700/70 bg-[linear-gradient(145deg,rgba(18,29,53,.96),rgba(12,17,36,.97))] p-4 shadow-[0_18px_50px_rgba(0,0,0,.22)] sm:p-5">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-base font-bold text-slate-100">
+              <ScanSearch size={19} className="text-cyan-300" />
+              Forensic Examination
+            </h2>
+            <span className="rounded-lg border border-cyan-400/40 bg-cyan-400/10 px-3 py-1.5 font-mono text-[10px] font-bold tracking-wider text-cyan-300">PIPELINE</span>
+          </div>
+          <p className="mb-4 text-sm leading-5 text-slate-400">
+            Your uploaded image will be examined through VeriSight's multi-stage forensic pipeline.
+          </p>
+          <div className="space-y-2">
+            {PIPELINE_STAGES.map((stage) => {
+              const StageIcon = [ImageIcon, Sparkles, Layers, ScanSearch, Newspaper, FileCheck2][stage.id - 1];
+              return (
+                <div className="veri-stage" key={stage.id}>
+                  <span className="w-6 shrink-0 font-mono text-sm font-bold text-cyan-300">
+                    {String(stage.id).padStart(2, "0")}
+                  </span>
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-cyan-300/25 bg-gradient-to-br from-cyan-400/20 to-violet-500/25 text-cyan-200 shadow-[inset_0_0_18px_rgba(34,211,238,.08)]">
+                    <StageIcon size={21} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-semibold text-slate-100">{stage.label}</span>
+                    <span className="mt-1 block text-[11px] leading-4 text-slate-400">{stage.description}</span>
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </aside>
+      </div>
 
 
-      <ImageUpload
-        key={uploadKey}
-        value={selected}
-        onChange={setSelected}
-        onRemove={clearSelectedImage}
-        onAnalyze={startAnalysis}
-      />
-
-      <p className="mt-4 flex items-center gap-2 text-xs text-mute">
-        <Clock size={13} aria-hidden="true" />
+      <p className="flex items-center gap-2 px-1 text-xs text-slate-400">
+        <Clock size={13} aria-hidden="true" className="text-cyan-300" />
         Analysis time may vary depending on image size and model processing.
       </p>
     </div>

@@ -6,9 +6,6 @@ import {
   HardDrive,
   Clock,
   Image as ImageIcon,
-  CheckCircle2,
-  AlertTriangle,
-  HelpCircle,
 } from "lucide-react";
 
 import FacialRegionPanel from "./FacialRegionPanel.jsx";
@@ -255,98 +252,6 @@ function ClassifierCard({
   );
 }
 
-/* ---------- Model agreement ---------- */
-
-function ModelAgreementCard({ classifiers }) {
-  const cifakePrediction = getPrediction(classifiers?.cifake);
-  const styleganPrediction = getPrediction(classifiers?.stylegan);
-
-  const aggregate = classifiers?.aggregate;
-
-  const aggregatePrediction =
-    getPrediction(aggregate);
-
-  const modelsAgree =
-    typeof aggregate?.models_agree === "boolean"
-      ? aggregate.models_agree
-      : cifakePrediction && styleganPrediction
-        ? cifakePrediction === styleganPrediction
-        : null;
-
-  const hasPredictions =
-    cifakePrediction !== null &&
-    styleganPrediction !== null;
-
-  let title = "Model agreement unavailable";
-  let description = "The individual model predictions could not be compared.";
-  let Icon = HelpCircle;
-  let style = "border-line bg-surface-2";
-
-  if (hasPredictions && modelsAgree === true) {
-    title = "Models agree";
-    description = "Both classifiers produced the same prediction.";
-    Icon = CheckCircle2;
-    style = "border-accent/30 bg-accent/5";
-  } else if (hasPredictions && modelsAgree === false) {
-    title = "Models disagree";
-    description = "The classifiers produced different predictions. Interpret the result cautiously.";
-    Icon = AlertTriangle;
-    style = "border-warning/30 bg-warning/5";
-  }
-
-  return (
-    <div className={`rounded-xl border p-4 ${style}`}>
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 text-mute">
-          <Icon size={19} aria-hidden="true" />
-        </span>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold">
-              {title}
-            </h4>
-
-            {aggregatePrediction && (
-              <span
-                className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide ${getPredictionStyle(aggregatePrediction)}`}
-              >
-                Aggregate: {getPredictionLabel(aggregatePrediction)}
-              </span>
-            )}
-          </div>
-
-          <p className="mt-1 text-xs text-mute">
-            {description}
-          </p>
-
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div>
-              <p className="text-[10px] uppercase tracking-wider text-mute">
-                CIFAKE
-              </p>
-
-              <p className="mt-1 text-sm font-semibold">
-                {getPredictionLabel(cifakePrediction)}
-              </p>
-            </div>
-
-            <div>
-              <p className="text-[10px] uppercase tracking-wider text-mute">
-                StyleGAN
-              </p>
-
-              <p className="mt-1 text-sm font-semibold">
-                {getPredictionLabel(styleganPrediction)}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ---------- Classification panel ---------- */
 
 export default function ClassificationPanel({ analysis }) {
@@ -371,9 +276,10 @@ export default function ClassificationPanel({ analysis }) {
 
   /*
    * Calculate combined scores from the two trained classifiers.
-   * The backend aggregate prediction and agreement are displayed
-   * separately in ModelAgreementCard.
+   * The backend aggregate prediction remains part of the backend data,
+   * but the model agreement section is intentionally not displayed.
    */
+
   const combinedScores = isBackendAnalysis
     ? getCombinedClassifierScores(
         classifiers.cifake,
@@ -387,11 +293,7 @@ export default function ClassificationPanel({ analysis }) {
       {/* OVERALL REAL / FAKE ASSESSMENT */}
 
       {isBackendAnalysis && (
-        <>
-          <ScoreDashboard scores={combinedScores} />
-
-          <ModelAgreementCard classifiers={classifiers} />
-        </>
+        <ScoreDashboard scores={combinedScores} />
       )}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">

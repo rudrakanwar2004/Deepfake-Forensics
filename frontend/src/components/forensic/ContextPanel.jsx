@@ -661,6 +661,7 @@ export default function ContextPanel({
   contextLoading = false,
   contextError = "",
   onVerifyContext,
+  embedded = false,
 }) {
   if (!analysis) return null;
 
@@ -682,7 +683,13 @@ export default function ContextPanel({
   const hasAttempted = Boolean(contextResult);
 
   return (
-    <section className="space-y-4 rounded-xl border border-line bg-surface-2 p-4 sm:p-5">
+    <section
+      className={
+        embedded
+          ? "w-full space-y-4"
+          : "space-y-4 rounded-xl border border-line bg-surface-2 p-4 sm:p-5"
+      }
+    >
 
       {/* Header */}
 
@@ -713,30 +720,10 @@ export default function ContextPanel({
         )}
       </div>
 
-      {/* Face detection */}
-
-      <FaceDetectionPanel analysis={analysis} />
-
-      {/* Identity limitation */}
-
-      <div className="flex items-start gap-2 rounded-lg border border-line p-3">
-        <ShieldQuestion
-          size={15}
-          className="mt-0.5 shrink-0 text-warn"
-        />
-
-        <p className="text-xs leading-relaxed text-mute">
-          VeriSight detects faces and presents non-identifying
-          visual information. Google Vision web matches provide
-          whole-image context; they do not establish the identity
-          of anyone depicted in the image.
-        </p>
-      </div>
-
       {/* Verification controls */}
 
       <div className="rounded-xl border border-line bg-surface p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0">
             <h4 className="text-sm font-semibold">
               Google Cloud Vision Web Detection
@@ -753,7 +740,7 @@ export default function ContextPanel({
             type="button"
             onClick={() => onVerifyContext?.(false)}
             disabled={contextLoading || !onVerifyContext}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {contextLoading ? (
               <>
@@ -805,6 +792,27 @@ export default function ContextPanel({
             <p className="leading-relaxed">{contextError}</p>
           </div>
         )}
+      </div>
+
+
+      {/* Face detection */}
+
+      <FaceDetectionPanel analysis={analysis} />
+
+      {/* Identity limitation */}
+
+      <div className="flex items-start gap-2 rounded-lg border border-line p-3">
+        <ShieldQuestion
+          size={15}
+          className="mt-0.5 shrink-0 text-warn"
+        />
+
+        <p className="text-xs leading-relaxed text-mute">
+          VeriSight detects faces and presents non-identifying
+          visual information. Google Vision web matches provide
+          whole-image context; they do not establish the identity
+          of anyone depicted in the image.
+        </p>
       </div>
 
       {/* Results */}

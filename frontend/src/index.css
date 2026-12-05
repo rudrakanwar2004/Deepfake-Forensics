@@ -1,8 +1,10 @@
+
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/*  Design tokens — dark first, light theme via the `.light` class     */
+/* Design tokens — dark first, light theme via the `.light` class     */
 /* ------------------------------------------------------------------ */
+
 :root,
 .dark {
   --bg: #05070d;
@@ -80,44 +82,114 @@ body {
   overflow-x: hidden;
 }
 
-/* Subtle grid texture + soft glows behind everything */
+/* ------------------------------------------------------------------ */
+/* Ambient background — cyan and violet organic contours             */
+/* ------------------------------------------------------------------ */
+
 .app-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 30%, transparent 100%);
+
+  background:
+    repeating-radial-gradient(
+      ellipse at 8% 12%,
+      transparent 0 48px,
+      rgba(34, 211, 238, 0.055) 49px 50px,
+      transparent 51px 65px
+    ),
+    repeating-radial-gradient(
+      ellipse at 94% 90%,
+      transparent 0 58px,
+      rgba(155, 114, 255, 0.065) 59px 60px,
+      transparent 61px 76px
+    );
+
+  opacity: 0.8;
 }
+
 .app-glow {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(600px 300px at 85% -5%, var(--glow), transparent 70%),
-    radial-gradient(500px 300px at 5% 100%, rgba(155, 135, 245, 0.08), transparent 70%);
+
+  background:
+    radial-gradient(
+      ellipse 55% 45% at 5% 10%,
+      rgba(34, 211, 238, 0.17),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 45% at 95% 15%,
+      rgba(139, 92, 246, 0.17),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 55% 50% at 55% 100%,
+      rgba(34, 211, 238, 0.07),
+      transparent 75%
+    );
+
+  animation: ambient-light 16s ease-in-out infinite alternate;
 }
 
-/* ---------------------------------------------------------------- */
-/*  Components                                                       */
-/* ---------------------------------------------------------------- */
+@keyframes ambient-light {
+  from {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Components                                                         */
+/* ------------------------------------------------------------------ */
+
 @layer components {
   .panel {
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: linear-gradient(
+      145deg,
+      rgba(24, 34, 57, 0.78),
+      rgba(10, 15, 29, 0.72)
+    );
+
+    border: 1px solid rgba(148, 190, 235, 0.19);
+    border-radius: 20px;
+
+    box-shadow:
+      0 20px 55px rgba(0, 0, 0, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.07);
+
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+
+    transition:
+      border-color 300ms ease,
+      box-shadow 300ms ease,
+      transform 300ms ease;
   }
+
+  .panel:hover {
+    border-color: rgba(103, 232, 249, 0.35);
+
+    box-shadow:
+      0 22px 60px rgba(0, 0, 0, 0.4),
+      0 0 24px rgba(34, 211, 238, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  }
+
   .panel-inset {
     background: var(--surface-2);
     border: 1px solid var(--line);
     border-radius: 10px;
   }
+
   .hud-label {
     font-family: var(--font-mono);
     font-size: 10px;
@@ -125,75 +197,117 @@ body {
     text-transform: uppercase;
     color: var(--mute);
   }
+
   .focus-ring:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+
   .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
   }
+
   .scrollbar-thin::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
+
   .scrollbar-thin::-webkit-scrollbar-thumb {
     background: var(--line-strong);
     border-radius: 99px;
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Focus accessibility                                                */
+/* ------------------------------------------------------------------ */
+
 *:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Animated gradient border for the upload zone */
+/* ------------------------------------------------------------------ */
+/* Animated gradient border for the upload zone                       */
+/* ------------------------------------------------------------------ */
+
 .border-runner {
   position: relative;
   border-radius: 16px;
   isolation: isolate;
 }
+
 .border-runner::before {
   content: "";
   position: absolute;
   inset: 0;
   padding: 1.5px;
   border-radius: inherit;
-  background: conic-gradient(from var(--angle, 0deg), transparent 0 70%, var(--accent) 85%, var(--violet) 95%, transparent 100%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  background: conic-gradient(
+    from var(--angle, 0deg),
+    transparent 0 70%,
+    var(--accent) 85%,
+    var(--violet) 95%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
   animation: spin-angle 5s linear infinite;
   z-index: 1;
   pointer-events: none;
 }
+
 .border-runner.is-active::before {
   animation-duration: 1.6s;
   padding: 2.5px;
 }
+
 @property --angle {
   syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
 }
+
 @property --z {
   syntax: "<number>";
   inherits: true;
   initial-value: 1;
 }
+
 @keyframes spin-angle {
   to {
     --angle: 360deg;
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Scanning animations                                                 */
+/* ------------------------------------------------------------------ */
+
 @keyframes scan-y {
-  0% { top: -4%; opacity: 0; }
-  8% { opacity: 1; }
-  92% { opacity: 1; }
-  100% { top: 104%; opacity: 0; }
+  0% {
+    top: -4%;
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    top: 104%;
+    opacity: 0;
+  }
 }
+
 .scan-line {
   position: absolute;
   left: 0;
@@ -204,57 +318,129 @@ body {
   animation: scan-y 2.4s ease-in-out infinite;
   pointer-events: none;
 }
+
 .scan-line.once {
   animation-iteration-count: 1;
   animation-duration: 1.8s;
   animation-fill-mode: forwards;
 }
+
 .scan-trail {
   position: absolute;
   left: 0;
   right: 0;
   height: 70px;
   margin-top: -70px;
-  background: linear-gradient(to top, color-mix(in srgb, var(--accent) 22%, transparent), transparent);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent) 22%, transparent),
+    transparent
+  );
 }
+
+/* ------------------------------------------------------------------ */
+/* Entrance animations                                                 */
+/* ------------------------------------------------------------------ */
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-.fade-up { animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+.fade-up {
+  animation: fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 
 @keyframes pop-in {
-  from { opacity: 0; transform: scale(0.96) translateY(6px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
 }
-.pop-in { animation: pop-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+.pop-in {
+  animation: pop-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ------------------------------------------------------------------ */
+/* Loading skeleton                                                   */
+/* ------------------------------------------------------------------ */
 
 @keyframes shimmer {
-  to { background-position: -200% 0; }
+  to {
+    background-position: -200% 0;
+  }
 }
+
 .skeleton {
-  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 37%, var(--surface-2) 63%);
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-3) 37%,
+    var(--surface-2) 63%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: 8px;
 }
 
+/* ------------------------------------------------------------------ */
+/* Pulse animations                                                   */
+/* ------------------------------------------------------------------ */
+
 @keyframes ping-soft {
-  0% { transform: scale(0.9); opacity: 0.7; }
-  100% { transform: scale(2.2); opacity: 0; }
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
 }
-.ping-soft { animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+.ping-soft {
+  animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
 
 @keyframes box-pulse {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
-.box-pulse { animation: box-pulse 1.6s ease-in-out infinite; }
+
+.box-pulse {
+  animation: box-pulse 1.6s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/* Caret and background textures                                      */
+/* ------------------------------------------------------------------ */
 
 @keyframes caret {
-  50% { opacity: 0; }
+  50% {
+    opacity: 0;
+  }
 }
+
 .caret::after {
   content: "▋";
   margin-left: 2px;
@@ -263,14 +449,27 @@ body {
 }
 
 @keyframes drift {
-  0% { background-position: 0 0; }
-  100% { background-position: 40px 40px; }
-}
-.hatch {
-  background-image: repeating-linear-gradient(45deg, transparent 0 8px, var(--line) 8px 9px);
+  0% {
+    background-position: 0 0;
+  }
+
+  100% {
+    background-position: 40px 40px;
+  }
 }
 
-/* Reduced motion — user setting or OS preference */
+.hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 8px,
+    var(--line) 8px 9px
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion accessibility                                       */
+/* ------------------------------------------------------------------ */
+
 .reduce-motion *,
 .reduce-motion *::before,
 .reduce-motion *::after {
@@ -279,11 +478,13 @@ body {
   transition-duration: 0.001ms !important;
   scroll-behavior: auto !important;
 }
+
 .reduce-motion .scan-line,
 .reduce-motion .ping-soft,
 .reduce-motion .border-runner::before {
   display: none;
 }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -294,7 +495,9 @@ body {
   }
 }
 
-
+/* ------------------------------------------------------------------ */
+/* Forensic scanning animation                                        */
+/* ------------------------------------------------------------------ */
 
 @keyframes forensic-scan {
   0% {
@@ -318,4 +521,133 @@ body {
 
 .animate-forensic-scan {
   animation: forensic-scan 3s linear infinite;
+}
+
+
+@keyframes verisightFloat3D {
+  0%, 100% {
+    transform: translate3d(0, 0, 95px);
+  }
+
+  50% {
+    transform: translate3d(0, -9px, 95px);
+  }
+}
+
+
+/* Hide sidebar scrollbar while preserving scrolling */
+.sidebar-nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sidebar-nav-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Light theme component overrides                                    */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The theme tokens above already switch correctly. These overrides
+ * remove the dark-only glass surfaces that were still being applied
+ * to panels in Light Mode.
+ */
+
+html.light,
+html.light body {
+  background-color: var(--bg);
+  color: var(--ink);
+}
+
+.light .app-backdrop {
+  opacity: 0.48;
+  background:
+    repeating-radial-gradient(
+      ellipse at 8% 12%,
+      transparent 0 48px,
+      rgba(10, 140, 168, 0.075) 49px 50px,
+      transparent 51px 65px
+    ),
+    repeating-radial-gradient(
+      ellipse at 94% 90%,
+      transparent 0 58px,
+      rgba(109, 79, 224, 0.07) 59px 60px,
+      transparent 61px 76px
+    );
+}
+
+.light .app-glow {
+  background:
+    radial-gradient(
+      ellipse 55% 45% at 5% 10%,
+      rgba(34, 211, 238, 0.13),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 50% 45% at 95% 15%,
+      rgba(139, 92, 246, 0.12),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 55% 50% at 55% 100%,
+      rgba(34, 211, 238, 0.055),
+      transparent 75%
+    );
+}
+
+/* Shared cards and panels */
+.light .panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.97),
+    rgba(244, 248, 253, 0.96)
+  );
+  border-color: rgba(30, 50, 90, 0.13);
+  box-shadow:
+    0 12px 34px rgba(30, 55, 90, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: var(--ink);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+.light .panel:hover {
+  border-color: rgba(10, 140, 168, 0.28);
+  box-shadow:
+    0 16px 40px rgba(30, 55, 90, 0.12),
+    0 0 22px rgba(10, 140, 168, 0.055);
+}
+
+.light .panel-inset {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+/* Ensure native controls follow the selected theme */
+.light input,
+.light textarea,
+.light select {
+  color-scheme: light;
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  color-scheme: dark;
+}
+
+/* Smoothly transition the main theme surfaces */
+body,
+.panel,
+.panel-inset {
+  transition:
+    background-color 220ms ease,
+    background 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    box-shadow 220ms ease;
 }

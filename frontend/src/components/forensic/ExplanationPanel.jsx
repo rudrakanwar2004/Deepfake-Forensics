@@ -292,142 +292,6 @@ function ClassifierEvidence({ classifiers }) {
   if (!hasClassifierData) {
     return null;
   }
-
-  return (
-    <AnimatedSection delay={160}>
-      <section className="space-y-3">
-        <div>
-          <h4 className="flex items-center gap-2 text-sm font-semibold">
-            <GitCompareArrows
-              size={15}
-              className="text-accent"
-              aria-hidden="true"
-            />
-            Trained classifier evidence
-          </h4>
-
-          <p className="mt-1 text-xs text-mute">
-            Supporting outputs from the CIFAKE and StyleGAN models.
-          </p>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {/* CIFAKE */}
-
-          <div className="panel-inset space-y-3 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold">
-                CIFAKE
-              </p>
-
-              {cifakePrediction && (
-                <span
-                  className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getPredictionStyle(cifakePrediction)}`}
-                >
-                  {getPredictionLabel(cifakePrediction)}
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <p className="text-[10px] text-mute">
-                  Real
-                </p>
-
-                <p className="mt-1 font-mono text-sm font-semibold text-accent">
-                  {formatScore(cifakeReal)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-[10px] text-mute">
-                  Fake
-                </p>
-
-                <p className="mt-1 font-mono text-sm font-semibold text-danger">
-                  {formatScore(cifakeFake)}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* StyleGAN */}
-
-          <div className="panel-inset space-y-3 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold">
-                StyleGAN
-              </p>
-
-              {styleganPrediction && (
-                <span
-                  className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getPredictionStyle(styleganPrediction)}`}
-                >
-                  {getPredictionLabel(styleganPrediction)}
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <p className="text-[10px] text-mute">
-                  Real
-                </p>
-
-                <p className="mt-1 font-mono text-sm font-semibold text-accent">
-                  {formatScore(styleganReal)}
-                </p>
-              </div>
-
-              <div>
-                <p className="text-[10px] text-mute">
-                  Fake
-                </p>
-
-                <p className="mt-1 font-mono text-sm font-semibold text-danger">
-                  {formatScore(styleganFake)}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Agreement and aggregate */}
-
-        <div className="rounded-lg border border-line bg-surface-2 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-semibold">
-              Model comparison
-            </p>
-
-            {aggregatePrediction && (
-              <span
-                className={`rounded-full border px-2 py-1 text-[10px] font-semibold ${getPredictionStyle(aggregatePrediction)}`}
-              >
-                Aggregate: {getPredictionLabel(aggregatePrediction)}
-              </span>
-            )}
-          </div>
-
-          <p className="mt-2 text-xs text-mute">
-            {modelsAgree === true
-              ? "Both trained classifiers produced the same prediction."
-              : modelsAgree === false
-                ? "The two classifiers disagree. The combined assessment should be interpreted cautiously."
-                : "Agreement information is unavailable."}
-          </p>
-        </div>
-
-        <p className="text-[10px] leading-relaxed text-mute">
-          These values are model output scores, not calibrated
-          probabilities of authenticity. They are supporting
-          evidence and should be interpreted with the other
-          forensic findings.
-        </p>
-      </section>
-    </AnimatedSection>
-  );
 }
 
 /* ============================================================
@@ -746,10 +610,6 @@ export default function ExplanationPanel({ analysis }) {
                 />
               )}
             </p>
-
-            <p className="mt-3 text-[10px] text-mute">
-              Generated using {explanationProvider}
-            </p>
           </div>
         </div>
       </AnimatedSection>
@@ -850,42 +710,6 @@ export default function ExplanationPanel({ analysis }) {
           </div>
         </AnimatedSection>
       )}
-
-      {/* UNVERIFIED INFORMATION */}
-
-      <FindingList
-        title="Information not independently verified"
-        items={unverified}
-        icon={HelpCircle}
-        color="text-violet"
-        delay={560}
-      />
-
-      {/* FACE DETECTION CONTEXT */}
-
-      {faceCount !== null && (
-        <AnimatedSection delay={600}>
-          <div className="rounded-xl border border-line bg-surface-2/40 p-4">
-            <h4 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-              <ShieldAlert
-                size={15}
-                className="text-violet"
-                aria-hidden="true"
-              />
-              Face detection information
-            </h4>
-
-            <p className="text-xs leading-relaxed text-mute">
-              The face detection system identified {faceCount}{" "}
-              {faceCount === 1 ? "face" : "faces"} in the image.
-              This is a detection result only and does not establish
-              the identity of any person or indicate whether the
-              image is authentic.
-            </p>
-          </div>
-        </AnimatedSection>
-      )}
-
       {/* FINAL DISCLAIMER */}
 
       <AnimatedSection delay={660}>

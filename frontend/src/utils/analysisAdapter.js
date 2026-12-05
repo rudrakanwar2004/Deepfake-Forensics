@@ -848,15 +848,6 @@ function adaptExplanation(explanation) {
     reasons,
 
     inconsistencies,
-
-    unverified:
-      unverified.length > 0
-        ? unverified
-        : [
-            "Original image source and provenance.",
-            "Public identity of people in the image.",
-          ],
-
     limitations,
   };
 }
